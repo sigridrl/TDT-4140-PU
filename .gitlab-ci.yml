@@ -1,0 +1,14 @@
+image: node:22
+
+stages:
+  - build
+
+build:
+  stage: build
+  script:
+    - cd Futleie
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - build/
