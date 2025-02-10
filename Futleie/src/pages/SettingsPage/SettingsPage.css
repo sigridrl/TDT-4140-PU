@@ -1,0 +1,89 @@
+
+.body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f8f8;
+}
+
+/* Overstyr sidebar-spesifikke tekster */
+.sidebar-title {
+    font-family: 'Inter', sans-serif;
+    /* Bruker samme font */
+    font-weight: 700;
+    /* Tykkere skrift for overskrift */
+}
+
+.sidebar-item {
+    font-family: 'Inter', sans-serif;
+    /* Bruk samme font for meny */
+    font-weight: 700;
+}
+
+/* Container for å midtstille boksen */
+.sidebar-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f8f8f8;
+}
+
+/* Selve sidebaren */
+.sidebar {
+    width: 300px;
+    height: 400px;
+    /* Begrens høyden for scroll */
+    background-color: #f4f4f4;
+    border: 1px solid #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    /* Legg til scroll når innholdet er for stort */
+    padding: 20px;
+}
+
+/* Tittelen */
+.sidebar-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #333;
+    text-align: center;
+}
+
+/* Menyen */
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-item {
+    padding: 10px 15px;
+    font-size: 1rem;
+    color: #555;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.sidebar-item:hover {
+    background-color: #F9637C;
+    color: #ffffff;
+}
+
+
+/* Legg til scroller-styling */
+.sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #aaa;
+    border-radius: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
