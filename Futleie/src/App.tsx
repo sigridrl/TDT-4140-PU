@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Homepage from "./pages/HomePage";
+import Homepage from "./pages/Homepage";
 import Login from "./pages/Login";
 
 function App() {
@@ -12,6 +12,7 @@ function App() {
         <Route path="/login" element={<Login />} />
       </Routes>
     </div>
+    
   );
 }
 
