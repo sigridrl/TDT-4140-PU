@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { auth, signInWithGoogle, logOut } from "../firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { Bell, MessageCircle, Plus } from "lucide-react"; // bare for ikoner
+import { Bell, MessageCircle, Plus, Settings } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
 
 const Navbar = () => {
@@ -33,6 +33,9 @@ const Navbar = () => {
           </Link>
           <button className="icon-btn">
             <MessageCircle size={24} />
+          </button>
+          <button className="icon-btn">
+            <Settings size={24} />
           </button>
           <button className="icon-btn">
             <Bell size={24} />
