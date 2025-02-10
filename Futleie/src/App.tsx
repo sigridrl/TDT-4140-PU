@@ -1,10 +1,16 @@
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Homepage from "./pages/HomePage";
 import Login from "./pages/Login";
 
 function App() {
   return (
-    <div>
-      <h1>Firebase Google Login</h1>
-      <Login />
+    <div className="app-container">
+      <Navbar /> {/* ✅ Navbar stays visible on all pages */}
+      <Routes>
+        <Route path="/" element={<Homepage />} />
+        <Route path="/login" element={<Login />} />
+      </Routes>
     </div>
   );
 }
