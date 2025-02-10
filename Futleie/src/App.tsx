@@ -18,6 +18,7 @@ const App = () => {
         <Route path="/create" element={user ? <AddRental /> : <Navigate to="/" />} />
       </Routes>
     </div>
+    
   );
 };
 
