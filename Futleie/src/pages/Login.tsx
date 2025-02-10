@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { auth, signInWithGoogle, logOut } from "../firebase";
+import { auth, signInWithGoogle, logOut } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 
 const Login = () => {
