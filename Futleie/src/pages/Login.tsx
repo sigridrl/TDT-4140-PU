@@ -1,29 +1,24 @@
-import { useState, useEffect } from "react";
-import { auth, signInWithGoogle, logOut } from "../firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { auth } from "../services/firebase";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const navigate = useNavigate(); // For å navigere etter login
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  const handleGoogleLogin = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+      navigate("/"); // Send brukeren til hovedsiden etter innlogging
+    } catch (error) {
+      console.error("Google innlogging feilet", error);
+    }
+  };
 
   return (
     <div>
-      {user ? (
-        <div>
-          <p>Welcome, {user.displayName}</p>
-          <img src={user.photoURL || ""} alt="Profile" width={50} height={50} />
-          <button onClick={logOut}>Logout</button>
-        </div>
-      ) : (
-        <button onClick={signInWithGoogle}>Sign in with Google</button>
-      )}
+      <h2>Logg inn</h2>
+      <button onClick={handleGoogleLogin}>Logg inn med Google</button>
     </div>
   );
 };

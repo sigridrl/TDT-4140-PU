@@ -1,5 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
 // import { getAnalytics } from "firebase/analytics"; 
 
 const firebaseConfig = {
@@ -36,3 +38,4 @@ const logOut = async () => {
 };
 export { auth, signInWithGoogle, logOut };
 export default app;
+export const db = getFirestore(app);
