@@ -1,21 +1,23 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "./services/firebase";
 import Login from "./pages/Login";
-import Home from "./pages/Home";
+import Navbar from "./components/Navbar";
+import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
 
   return (
-    <Router>
+    <div className="app-container">
+      <Navbar /> {/* ✅ Navbar stays visible on all pages */}
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-        <Route path="/" element={user ? <Home /> : <Navigate to="/login" />} />
-        <Route path="/add-rental" element={user ? <AddRental /> : <Navigate to="/login" />} />
+        <Route path="/" element={user ? <Homepage /> : <Navigate to="/login" />} />
+        <Route path="/create" element={user ? <AddRental /> : <Navigate to="/" />} />
       </Routes>
-    </Router>
+    </div>
   );
 };
 

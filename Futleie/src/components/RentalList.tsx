@@ -6,7 +6,7 @@ import { Rental } from "../types/rental";
 const RentalList = () => {
   const [rentals, setRentals] = useState<Rental[]>([]);
   const [loading, setLoading] = useState(true);
-
+  
   useEffect(() => {
     const fetchRentals = async () => {
       setLoading(true);
