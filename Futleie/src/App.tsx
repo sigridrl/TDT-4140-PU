@@ -1,19 +1,18 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import FrontPage from "./pages/FrontPage";
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Homepage from "./pages/Homepage";
 import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Profile from "./pages/Profile";
 
-const App = () => {
+function App() {
   return (
-    <Router>
+    <div className="app-container">
+      <Navbar /> {/* ✅ Navbar stays visible on all pages */}
       <Routes>
-        <Route path="/" element={<FrontPage />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="login" element={<Login />} />
+        <Route path="/" element={<Homepage />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
-    </Router>
+    </div>
+    
   );
 };
 
