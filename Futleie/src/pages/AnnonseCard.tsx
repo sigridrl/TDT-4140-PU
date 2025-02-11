@@ -1,5 +1,6 @@
 import megamind from "../assets/megamind.jpg";
 import React, { useState } from "react";
+import "./AnnonseCard.css";
 
 const AnnonseCard = () => {
   const [tittel, setTittel] = useState(""); // Setter en tom streng som initial verdi
