@@ -5,6 +5,7 @@ import Username from './Username';
 import DeleteUser from './DeleteUser';
 import Name from './Name';
 import Address from './Address';
+import PhoneNumber from './PhoneNumber';
 
 
 
@@ -20,8 +21,8 @@ const SettingsPage: React.FC = () => {
                 <div className="settings-content">
                     {selectedSetting === "Username" && <Username />}
                     {selectedSetting === "Name" && <Name />}
-                    {selectedSetting === "Adress" && <Address />}
-                    {selectedSetting === "password" && <p>Passord</p>}
+                    {selectedSetting === "Address" && <Address />}
+                    {selectedSetting === "PhoneNumber" && <PhoneNumber />}
                     {selectedSetting === "DeleteUser" && <DeleteUser />}
                     {selectedSetting === "bio" && <p>Bio</p>}
                     {selectedSetting === "DeleteUser" && <DeleteUser/>}
