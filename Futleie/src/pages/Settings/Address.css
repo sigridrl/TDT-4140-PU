@@ -1,0 +1,58 @@
+/* Form styling */
+.address-container form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Title styling */
+.address-title {
+    font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        margin-bottom: 1rem;
+        margin-top: 20px;
+        color: #333;
+        text-align: center;
+}
+
+/* Grouping inputs in rows */
+.input-group {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 20px;
+    margin-top: 10px;
+}
+
+.input-group input {
+    font-size: 1rem;
+    padding: 10px;
+    margin-right: 10px;
+    border-radius: 5px;
+    width: 48%;
+    border: 1px solid #ccc;
+}
+
+/* Button styling */
+.address-container button {
+    padding: 10px;
+    background-color: #45aab4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+.address-container button:hover {
+    background-color: #038db2;
+}
+
+/* Placeholder text styling */
+.address-container input::placeholder {
+    font-size: 1rem;
+    color: #888;
+}
