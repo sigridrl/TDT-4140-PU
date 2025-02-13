@@ -34,26 +34,27 @@ const Navbar = () => {
           <button className="icon-btn">
             <MessageCircle size={24} />
           </button>
-          <button className="icon-btn">
+          <Link to="/settings" className="icon-btn">
             <Settings size={24} />
-          </button>
+          </Link>
           <button className="icon-btn">
             <Bell size={24} />
           </button>
           {/* Profilbilde og navn */}
-          <div className="profile">
-            <img src={user.photoURL || "/default-avatar.png"} alt="Profile" className="profile-pic" />
-            <span>{user.displayName || "User"}</span>
-            <button onClick={logOut} className="logout-btn">Logout</button>
-          </div>
-        </div>
-      ) : (
-        // og eller om man ikke er logget inn vises log in knappen
-        <button onClick={signInWithGoogle} className="login-btn">
-          Log in
-        </button>
-      )}
-    </nav>
+      <div className="profile">
+        <img src={user.photoURL || "/default-avatar.png"} alt="Profile" className="profile-pic" />
+        <span>{user.displayName || "User"}</span>
+        <button onClick={logOut} className="logout-btn">Logout</button>
+      </div>
+    </div>
+  ) : (
+    // og eller om man ikke er logget inn vises log in knappen
+    <button onClick={signInWithGoogle} className="login-btn">
+      Log in
+    </button>
+  )
+}
+    </nav >
   );
 };
 

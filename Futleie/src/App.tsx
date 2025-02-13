@@ -2,6 +2,8 @@ import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import Login from "./pages/Login";
+import SettingsPage from "./pages/Settings/SettingsPage";
+
 
 
 
@@ -12,6 +14,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </div>
     
