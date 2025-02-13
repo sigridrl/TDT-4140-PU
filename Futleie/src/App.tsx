@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
+import SearchPage from "./pages/SearchPage"
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
@@ -16,6 +17,7 @@ const App = () => {
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
         <Route path="/" element={user ? <Homepage /> : <Navigate to="/login" />} />
         <Route path="/create" element={user ? <AddRental /> : <Navigate to="/" />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
     </div>
     
