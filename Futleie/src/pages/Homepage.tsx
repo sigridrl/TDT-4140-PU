@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { auth } from "../firebase";
+import { auth } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
+import { useNavigate } from "react-router-dom";  // Importer useNavigate
 import "./Homepage.css";
 
 const Homepage = () => {
   const [user, setUser] = useState<User | null>(null);
+  const navigate = useNavigate(); // Lag en instans av useNavigate
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -12,6 +14,15 @@ const Homepage = () => {
     });
     return () => unsubscribe();
   }, []);
+
+  // Funksjon for å navigere til Create eller Login
+  const handleCreateListing = () => {
+    if (user) {
+      navigate("/create");  // Naviger til /create hvis bruker er logget inn
+    } else {
+      navigate("/login");  // Naviger til /login hvis bruker ikke er logget inn
+    }
+  };
 
   return (
     <div className="homepage">
@@ -21,7 +32,9 @@ const Homepage = () => {
           <h1>Find, Rent, & Share</h1>
           <p>Borrow clothes, tools, & sports gear from locals.</p>
           {user ? (
-            <a href="/create" className="cta-btn">+ Create a Listing</a>
+            <button onClick={handleCreateListing} className="cta-btn">
+              + Create a Listing
+            </button>
           ) : (
             <a href="/login" className="cta-btn">Join Now</a>
           )}

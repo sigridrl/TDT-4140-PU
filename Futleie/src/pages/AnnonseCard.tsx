@@ -5,6 +5,7 @@ import "./AnnonseCard.css";
 const AnnonseCard = () => {
   const [tittel, setTittel] = useState(""); // Setter en tom streng som initial verdi
   const [isEditing, setIsEditing] = useState(true);
+  const [descriptionIsShowing, setDescriptionIsShowing] = useState(true);
 
   const handleInputChange = (event: {
     target: { value: React.SetStateAction<string> };
@@ -14,6 +15,10 @@ const AnnonseCard = () => {
 
   const toggleEditing = () => {
     setIsEditing(!isEditing); // Bytt mellom redigeringsmodus og visningsmodus
+  };
+
+  const toggleShowDescription = () => {
+    setDescriptionIsShowing(!descriptionIsShowing);
   };
 
   return (
@@ -33,11 +38,18 @@ const AnnonseCard = () => {
         <h2 className="tittel">{tittel || "Skriv inn tittel"}</h2>
       )}
 
-      <p className="paragraf">annonse lorem ipsum hei verden</p>
+      {descriptionIsShowing && (
+        <div className="dropdown">
+          <p className="paragraf">annonse lorem ipsum hei verden</p>
+        </div>
+      )}
 
       {/* Knapp for å veksle mellom redigeringsmodus */}
       <button onClick={toggleEditing} className="edit-button">
         {isEditing ? "Lagre" : "Rediger"}
+      </button>
+      <button onClick={toggleShowDescription} className="description-button">
+        {descriptionIsShowing ? "Skjul beskrivelse" : "Vis beskrivelse"}
       </button>
     </div>
   );

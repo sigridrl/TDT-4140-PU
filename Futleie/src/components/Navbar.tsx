@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { auth, signInWithGoogle, logOut } from "../firebase";
+import { auth, signInWithGoogle, logOut } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
