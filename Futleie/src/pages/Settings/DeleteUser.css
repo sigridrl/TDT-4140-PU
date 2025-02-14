@@ -1,0 +1,25 @@
+/* Form styling */
+.delete-container form {
+    display: flex;
+    flex-direction: column;
+}
+
+.delete-container label {
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+
+.delete-container button {
+    padding: 10px;
+    background-color: #45aab4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.delete-container button:hover {
+    background-color: #038db2;
+}
