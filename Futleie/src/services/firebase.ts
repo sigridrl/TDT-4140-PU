@@ -44,21 +44,25 @@ export const signInWithGoogle = async () => {
     const existingUser = await getUserFromFirestore(user.uid);
 
     if (existingUser) {
-      if (!existingUser.phone || !existingUser.address) {
-        navigate("/complete-profile");
+      if (!existingUser.phoneNumber) {
+        navigate("/firstlogin");
       } else {
-        navigate("/dashboard");
+        navigate("/create");
       }
     } else {
       const newUser: User = {
         uid: user.uid,
-        name: user.displayName || "Ukjent bruker",
-        email: user.email || "",
-        phone: "",
-        address: "",
+        userName: "",
+        firstName: "",
+        lastName: "",
+        streetName: "",
+        streetNumber: "",
+        postNumber: "",
+        postLocation: "",
+        phoneNumber: "",
         createdAt: new Date(),
         bio: "",
-      };
+      }
 
       await saveUserToFirestore(newUser);
       navigate("/complete-profile");

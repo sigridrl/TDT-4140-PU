@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "./services/firebase";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import Login from "./pages/Login";
 import Navbar from "./components/Navbar";
@@ -18,7 +18,7 @@ const App = () => {
 
   useEffect(() => {
     if (user) {
-      // Hent brukerdata fra Firestore for å sjekke om telefonnummeret er registrert
+      // Når brukeren er logget inn, hent brukerdata fra Firestore for å sjekke om telefonnummeret er registrert
       const fetchUserData = async () => {
         const userRef = doc(db, "users", user.uid); // Referanse til dokumentet for den spesifikke brukeren
         try {
@@ -27,7 +27,23 @@ const App = () => {
             const userData = userSnapshot.data();
             setIsPhoneNumberRegistered(!!userData.phoneNumber); // Sjekk om telefonnummer er registrert
           } else {
-            setIsPhoneNumberRegistered(false); // Hvis brukeren ikke finnes i Firestore
+            // Hvis brukeren ikke finnes i databasen, opprett en tom bruker
+            const newUser = {
+              uid: user.uid,
+              userName: "",
+              firstName: "",
+              lastName: "",
+              streetName: "",
+              streetNumber: "",
+              postNumber: "",
+              postLocation: "",
+              phoneNumber: "",
+              createdAt: new Date(),
+              bio: "",
+            };
+
+            await setDoc(userRef, newUser); // Opprett brukeren i databasen
+            setIsPhoneNumberRegistered(false); // Send brukeren til FirstLogin for å fylle ut informasjonen
           }
         } catch (error) {
           console.error("Feil ved henting fra Firestore:", error);
@@ -36,10 +52,10 @@ const App = () => {
 
       fetchUserData();
     }
-  }, [user]);
+  }, [user]); // Kjør når 'user' endres (f.eks. når bruker logger inn eller ut)
 
-  if (isPhoneNumberRegistered === null) {
-    return <div>Loading...</div>; // Laster dataene
+  if (user && isPhoneNumberRegistered === null) {
+    return <div>Loading...</div>; // Hvis vi er i prosess med å hente brukerdata
   }
 
   return (
