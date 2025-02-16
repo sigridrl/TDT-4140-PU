@@ -1,0 +1,60 @@
+.first-login-container {
+  max-width: 480px;  /* Mer kompakt bredde */
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;  /* Redusert gap mellom feltene */
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px; /* Litt mindre margin */
+}
+
+.input-group label {
+  font-size: 14px;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.input-field {
+  padding: 8px 12px;  /* Litt mer kompakt padding */
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;  /* Mer avrundet hjørne */
+  outline: none;
+}
+
+.error-message {
+  color: red;
+  font-size: 14px;
+}
+
+.loading {
+  text-align: center;
+  font-size: 16px;
+}
+
+.submit-button {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+}
+
+.submit-button:disabled {
+  background-color: #ccc;
+}
+
+.submit-button:hover {
+  background-color: #0056b3;
+}
