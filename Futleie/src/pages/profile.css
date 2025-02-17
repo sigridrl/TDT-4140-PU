@@ -5,11 +5,40 @@
     width: 600px;
 }
 
+.ProfilePage .topBarProfile .h2-container{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 500px;
+    align-items: center; /* Sentraliserer vertikalt (om nødvendig) */
+    width: 100%; /* Sørger for at containeren bruker hele tilgjengelige bredden */
+    margin: 0 auto; 
+}
+.ProfilePage .topBarProfile .h2-container button{
+    margin-top: 20px;
+    margin-bottom: 20px;
+    background-color: rgba(237, 241, 243, 0.534);
+    border-radius: 3px;
+    border-width: 1px;
+    border-color: #ededed;
+    transition: transform 0.15s ease-in-out;
+    border-style: solid;
+}
+
+.ProfilePage .topBarProfile .h2-container button:hover{
+    transform: scale(1.02);
+    border-color: #ededed;
+    border-width: 1px;
+    border-style: solid;
+    box-shadow: 1px 1px, 3px hsl(0, 2%, 31%);
+}
+
 .topBarProfile{
     width: 100vw;
     background-color: rgb(255, 255, 255);
-    height: 100px;
+    min-height: 100px;
     box-shadow: 0px 3px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
 }
 
 .topBarProfile .info{

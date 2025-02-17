@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, ReactNode } from "react"; // Importer ReactNode
 
-const TopBarEffect = ({ children }) => {
+// Angi typen til children som ReactNode
+const TopBarEffect = ({ children }: { children: ReactNode }) => {
   // Tar imot children som prop
   useEffect(() => {
     const topBar = document.getElementById("topBar");

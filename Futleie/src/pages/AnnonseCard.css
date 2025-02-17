@@ -1,8 +1,8 @@
 .card {
     margin-top: 15px;
     margin-bottom: 15px;
-    border: 2px solid hsl(227, 14%, 25%); 
-    box-shadow: 3px 3px 1px hsl(0, .5%, 12%);
+    /* border: 2px solid hsl(227, 10%, 39%);  */
+    box-shadow: 3px 3px 1px hsl(0, 1%, 40%);
     padding: 14px 20px;
     border-radius: 3px;
     text-align: center;
@@ -14,11 +14,30 @@
     box-sizing: border-box;
     height: 280px;
     overflow-y: auto;
+    justify-content: space-evenly;
+    border-style: solid;
 }
+ .card .tittelInput{
+    display: flex; /* Gjør det til en fleksbeholder */
+    justify-content: center; /* Sentraliserer innholdet horisontalt */
+    align-items: center; /* Sentraliserer innholdet vertikalt (hvis nødvendig) */
+    font-weight: 250; /* Semi-bold fontvekt */
+    font-family: Arial, sans-serif; /* Eksempel på en skrifttype */
+    padding: 1px;
+    border-radius: 2px;
+    width: 90%; /* Fyller bredden på kortet (kan justeres) */
+    border-style: solid;
+ }
+ .card .tittelInput:focus, input:focus{
+    outline: none;
+ }
+
 
 .card:hover {
-    transform: scale(1.05); /* Skalerer kortet til 105% av originalstørrelse */
+    transform: scale(1.02); /* Skalerer kortet til 102% av originalstørrelse */
     background: rgba(131, 124, 124, 0.4);
+    box-shadow: 4px 8px 7px hsl(0, 2%, 31%);
+
 }
 
 
@@ -32,6 +51,12 @@
 
 .card .paragraf{
     border-radius: 50%;
+    visibility: hidden;
+    transition: opacity 2.5s ease-in-out, transform 100s ease-in-out;}
+.card:hover .paragraf{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1.1);
 }
 
 .card .edit-button{
@@ -42,19 +67,19 @@
     border-radius: 40;
 }
 
-/* Styling av scrollbar */
+/* Styling av scrollbar git av chatGPT */
 .card::-webkit-scrollbar {
-    width: 8px; /* Sett bredden på scrollbar */
+    width: 4px; /* Sett bredden på scrollbar */
 }
 
 .card::-webkit-scrollbar-track {
     background: rgba(194, 186, 186, 0.4); /* Farge på tracken (bakgrunnen av scrollbar) */
-    border-radius: 10px;
+    border-radius: 4px;
 }
 
 .card::-webkit-scrollbar-thumb {
     background-color: #888; /* Farge på selve scrollbar-delen */
-    border-radius: 10px;
+    border-radius: 5px;
     border: 2px solid rgba(194, 186, 186, 0.4); /* Legger en kant rundt scrollbar-delen */
 }
 

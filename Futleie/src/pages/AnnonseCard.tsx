@@ -28,11 +28,11 @@ const AnnonseCard = () => {
       {/* Hvis vi er i redigeringsmodus, vis input-feltet, ellers vis tittel */}
       {isEditing ? (
         <input
+          className="tittelInput"
           type="text"
           value={tittel}
           onChange={handleInputChange}
-          placeholder="Skriv inn tittel for annonsen"
-          className="font-semibold"
+          placeholder="Skriv inn annonsetittel"
         />
       ) : (
         <h2 className="tittel">{tittel || "Skriv inn tittel"}</h2>
