@@ -8,7 +8,8 @@ import AddRental from "./pages/AddRental";
 import ProfilePage from "./pages/Profile";
 import SettingsPage from "./pages/Settings/SettingsPage";
 import RentalPage from "./pages/RentalPage";
-import EditRental from "./pages/EditRental"; // Ensure the file exists and is correctly named
+import EditRental from "./pages/EditRental"; 
+import SearchPage from "./pages/SearchPage"; 
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
@@ -23,14 +24,13 @@ const App = () => {
           element={user ? <Homepage /> : <Navigate to="/login" />}
         />
         <Route
-          path="/create"
-          element={user ? <AddRental /> : <Navigate to="/" />}
-        />
+          path="/create" element={user ? <AddRental /> : <Navigate to="/" />}/>
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/listing/:id" element={<RentalPage />} /> 
+        <Route path="/search" element={<SearchPage />} /> 
         <Route path="/edit/:id" element={<EditRental />} /> 
       </Routes>
     </div>
