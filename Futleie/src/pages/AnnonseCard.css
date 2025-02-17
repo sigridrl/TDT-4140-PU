@@ -1,0 +1,89 @@
+.card {
+    margin-top: 15px;
+    margin-bottom: 15px;
+    /* border: 2px solid hsl(227, 10%, 39%);  */
+    box-shadow: 3px 3px 1px hsl(0, 1%, 40%);
+    padding: 14px 20px;
+    border-radius: 3px;
+    text-align: center;
+    max-width: 220px;
+    display: inline-block;
+    transition: transform 0.15s ease-in-out;
+    background-color: rgba(194, 186, 186, 0.2);
+    flex: 1 1 calc(33.33% - 20px); /* Setter hvert kort til å ta 1/3 av bredden minus gap */
+    box-sizing: border-box;
+    height: 280px;
+    overflow-y: auto;
+    justify-content: space-evenly;
+    border-style: solid;
+}
+ .card .tittelInput{
+    display: flex; /* Gjør det til en fleksbeholder */
+    justify-content: center; /* Sentraliserer innholdet horisontalt */
+    align-items: center; /* Sentraliserer innholdet vertikalt (hvis nødvendig) */
+    font-weight: 250; /* Semi-bold fontvekt */
+    font-family: Arial, sans-serif; /* Eksempel på en skrifttype */
+    padding: 1px;
+    border-radius: 2px;
+    width: 90%; /* Fyller bredden på kortet (kan justeres) */
+    border-style: solid;
+ }
+ .card .tittelInput:focus, input:focus{
+    outline: none;
+ }
+
+
+.card:hover {
+    transform: scale(1.02); /* Skalerer kortet til 102% av originalstørrelse */
+    background: rgba(131, 124, 124, 0.4);
+    box-shadow: 4px 8px 7px hsl(0, 2%, 31%);
+
+}
+
+
+
+.card .card-profile-pic{
+    max-width: 60%;
+    height: auto;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+.card .paragraf{
+    border-radius: 50%;
+    visibility: hidden;
+    transition: opacity 2.5s ease-in-out, transform 100s ease-in-out;}
+.card:hover .paragraf{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1.1);
+}
+
+.card .edit-button{
+    border-radius: 30;
+}
+
+.card .tittel{
+    border-radius: 40;
+}
+
+/* Styling av scrollbar git av chatGPT */
+.card::-webkit-scrollbar {
+    width: 4px; /* Sett bredden på scrollbar */
+}
+
+.card::-webkit-scrollbar-track {
+    background: rgba(194, 186, 186, 0.4); /* Farge på tracken (bakgrunnen av scrollbar) */
+    border-radius: 4px;
+}
+
+.card::-webkit-scrollbar-thumb {
+    background-color: #888; /* Farge på selve scrollbar-delen */
+    border-radius: 5px;
+    border: 2px solid rgba(194, 186, 186, 0.4); /* Legger en kant rundt scrollbar-delen */
+}
+
+.card::-webkit-scrollbar-thumb:hover {
+    background-color: #555; /* Farge på scrollbar når man hover over */
+}
+

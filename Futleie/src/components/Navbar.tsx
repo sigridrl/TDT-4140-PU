@@ -62,7 +62,13 @@ const Navbar = () => {
           </button>
           {/* Profilbilde og navn */}
           <div className="profile">
-            <img src={user.photoURL || "/default-avatar.png"} alt="Profile" className="profile-pic" />
+            <Link to="/profile">
+              <img
+                src={user.photoURL || "/default-avatar.png"}
+                alt="Profile"
+                className="profile-pic"
+              />
+            </Link>
             <span>{user.displayName || "User"}</span>
             <button onClick={logOut} className="logout-btn">Logg ut</button>
           </div>
