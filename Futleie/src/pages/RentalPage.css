@@ -1,0 +1,134 @@
+.rental-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100vw;
+    min-height: 100vh;
+    background: #f5f5f5;
+    font-family: "Inter", sans-serif;
+    padding: 20px;
+  }
+  
+  /* Owner section */
+  .owner-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 90%;
+    max-width: 600px;
+    background: white;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  
+  .owner-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+  
+  .owner-name {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  
+  /* Rental Image */
+  .rental-image {
+    width: 100%;
+    max-width: 600px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Buttons */
+  .rental-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  
+  /* Button styles */
+  .btn-ghost {
+    background: none;
+    border: none;
+    color: #777;
+  }
+  
+  .btn-ghost:hover {
+    color: #000;
+  }
+  
+  .btn-outline {
+    border: 2px solid #ddd;
+    background: none;
+    color: #555;
+  }
+  
+  .btn-outline:hover {
+    border-color: #333;
+    color: #000;
+  }
+  
+  .btn-primary {
+    background: #007bff;
+    color: white;
+    border: none;
+  }
+  
+  .btn-primary:hover {
+    background: #0056b3;
+  }
+  
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+  
+  /* Rental Details */
+  .rental-details {
+    max-width: 600px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin-top: 10px;
+  }
+  
+  .rental-title {
+    font-size: 22px;
+    font-weight: bold;
+  }
+  
+  .rental-price {
+    font-size: 18px;
+    font-weight: bold;
+    color: #007bff;
+    margin: 5px 0;
+  }
+  
+  .rental-description {
+    font-size: 16px;
+    color: #555;
+  }
+  
+  .rental-location {
+    font-size: 14px;
+    color: #777;
+  }
+  

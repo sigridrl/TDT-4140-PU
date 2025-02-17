@@ -1,0 +1,113 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { getRental, updateRental } from "../services/rentalService";
+import { auth } from "../services/firebase";
+import { useAuthState } from "react-firebase-hooks/auth";
+import "./AddRental.css";
+
+const EditRental = () => {
+  const { id } = useParams();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState(0);
+  const [location, setLocation] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [user] = useAuthState(auth);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchRental = async () => {
+      if (!id) return;
+      const data = await getRental(id);
+      if (data) {
+        if (data.ownerId !== user?.uid) {
+          alert("You are not authorized to edit this rental.");
+          navigate(`/listing/${id}`);
+          return;
+        }
+        setTitle(data.title);
+        setDescription(data.description);
+        setPrice(data.price);
+        setLocation(data.location);
+        setImageUrl(data.imageUrl || "");
+      }
+    };
+    fetchRental();
+  }, [id, user, navigate]);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user) return alert("You must be logged in to edit a rental!");
+
+    const updatedRental = {
+      title,
+      description,
+      price,
+      location,
+      imageUrl,
+      ownerId: user.uid,
+    };
+
+    setLoading(true);
+    try {
+      if (id) {
+        await updateRental(id, updatedRental);
+      } else {
+        alert("Rental ID is missing.");
+      }
+      navigate(`/listing/${id}`);
+    } catch (error) {
+      alert("Failed to update rental");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="add-rental">
+      <form onSubmit={handleSubmit}>
+        <h2>Edit Listing</h2>
+        <input
+          type="text"
+          placeholder="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+        <textarea
+          placeholder="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          required
+        />
+        <input
+          type="number"
+          placeholder="Price"
+          value={price}
+          onChange={(e) => setPrice(Number(e.target.value))}
+          min="0"
+          required
+        />
+        <input
+          type="text"
+          placeholder="Location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          required
+        />
+        <input
+          type="text"
+          placeholder="Image URL"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+        />
+        {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
+        <button type="submit" disabled={loading}>
+          {loading ? "Updating..." : "Update Rental"}
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default EditRental;

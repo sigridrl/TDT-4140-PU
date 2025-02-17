@@ -10,8 +10,9 @@ import AddRental from "./pages/AddRental";
 import FirstLogin from "./pages/FirstLogin";
 import ProfilePage from "./pages/Profile";
 import SettingsPage from "./pages/Settings/SettingsPage";
-// Initialiser Firestore
-const db = getFirestore();
+import RentalPage from "./pages/RentalPage";
+import EditRental from "./pages/EditRental"; 
+import SearchPage from "./pages/SearchPage"; 
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
@@ -71,12 +72,14 @@ const App = () => {
           }
         />
         <Route
-          path="/create"
-          element={user ? (isPhoneNumberRegistered ? <AddRental /> : <Navigate to="/firstlogin" />) : <Navigate to="/" />}
-        />
-        <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
+          path="/create" element={user ? <AddRental /> : <Navigate to="/" />}/>
+        <Route path="/" element={<Homepage />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/listing/:id" element={<RentalPage />} /> 
+        <Route path="/search" element={<SearchPage />} /> 
+        <Route path="/edit/:id" element={<EditRental />} /> 
       </Routes>
     </div>
   );
