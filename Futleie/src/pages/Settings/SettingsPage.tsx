@@ -2,7 +2,7 @@ import { useState } from 'react';
 import './SettingsPage.css';  // Importer CSS-filen
 import SettingsSidebar from './SettingsSidebar';
 import Username from './Username';
-// import DeleteUser from './DeleteUser';
+import DeleteUser from './DeleteUser';
 import Name from './Name';
 import Address from './Address';
 import PhoneNumber from './PhoneNumber';
@@ -23,7 +23,7 @@ const SettingsPage: React.FC = () => {
                     {selectedSetting === "Address" && <Address />}
                     {selectedSetting === "PhoneNumber" && <PhoneNumber />}
                     {selectedSetting === "Bio" && <Bio />}
-                    {/* {selectedSetting === "DeleteUser" && <DeleteUser />} */}
+                    {selectedSetting === "DeleteUser" && <DeleteUser />}
                 </div>
             </div>
         </div>

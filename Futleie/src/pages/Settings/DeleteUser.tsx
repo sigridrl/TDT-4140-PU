@@ -5,7 +5,7 @@ const DeleteUser: React.FC = () => {
     return (
         <div className="delete-container">
             <h1>Slette bruker</h1>
-                <button type="submit">Sent forespørsel om sletting</button>
+                <button type="submit">Slett bruker</button>
         </div>
     );
 };
