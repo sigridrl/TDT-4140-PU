@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { getRental } from "../services/rentalService";
-import { getUser } from "../services/rentalService";
+import { getUser } from "../services/userService";
+import { getCurrentUser } from "../services/authService";  
 import { Rental } from "../types/rental";
-import { Heart, MessageCircle, ShoppingBag } from "lucide-react"; 
+import { Heart, MessageCircle, ShoppingBag, Edit } from "lucide-react"; 
 import "./RentalPage.css";
 
 const RentalPage = () => {
@@ -11,6 +12,7 @@ const RentalPage = () => {
   const [rental, setRental] = useState<Rental | null>(null);
   const [ownerName, setOwnerName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<string | null>(null); // State for the logged-in user
 
   useEffect(() => {
     const fetchRental = async () => {
@@ -26,8 +28,19 @@ const RentalPage = () => {
     fetchRental();
   }, [id]);
 
+  useEffect(() => {
+    // Fetch the current logged-in user
+    const fetchCurrentUser = async () => {
+      const user = await getCurrentUser();
+      setCurrentUser(user?.uid || null); 
+    };
+    fetchCurrentUser();
+  }, []);
+
   if (loading) return <div className="loading">Laster...</div>;
   if (!rental) return <div className="error">Objekt ikke funnet.</div>;
+
+  const isOwner = rental.ownerId === currentUser; // Check if the current user is the owner
 
   return (
     <div className="rental-page">
@@ -50,12 +63,19 @@ const RentalPage = () => {
         <button className="btn btn-primary">
           <ShoppingBag className="icon" /> Lån
         </button>
+        
+        {/* Show "Edit" button if the current user is the owner */}
+        {isOwner && (
+          <Link to={`/edit/${id}`} className="btn btn-primary">
+            <Edit className="icon" /> Rediger
+          </Link>
+        )}
       </div>
 
       {/* Rental details */}
       <div className="rental-details">
         <h2 className="rental-title">{rental.title}</h2>
-        <p className="rental-price">{rental.price} NOK/day</p>
+        <p className="rental-price">{rental.price} NOK/dag</p>
         <p className="rental-description">{rental.description}</p>
         <p className="rental-location">📍 {rental.location}</p>
       </div>
