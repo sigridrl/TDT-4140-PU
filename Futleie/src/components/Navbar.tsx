@@ -45,7 +45,11 @@ const Navbar = () => {
         onKeyDown={handleKeyDown}
         className="search-bar"
       />
-      <button className="icon-btn" onClick={handleSearch} disabled={!searchTerm.trim()}>
+      <button
+        className="icon-btn"
+        onClick={handleSearch}
+        disabled={!searchTerm.trim()}
+      >
         <Search size={24} />
       </button>
 
@@ -64,20 +68,27 @@ const Navbar = () => {
             <Bell size={24} />
           </button>
           {/* Profilbilde og navn */}
-      <div className="profile">
-        <img src={user.photoURL || "/default-avatar.png"} alt="Profile" className="profile-pic" />
-        <span>{user.displayName || "User"}</span>
-        <button onClick={logOut} className="logout-btn">Logout</button>
-      </div>
-    </div>
-  ) : (
-    // og eller om man ikke er logget inn vises log in knappen
-    <button onClick={signInWithGoogle} className="login-btn">
-      Log in
-    </button>
-  )
-}
-    </nav >
+          <div className="profile">
+            <Link to="/profile">
+              <img
+                src={user.photoURL || "/default-avatar.png"}
+                alt="Profile"
+                className="profile-pic"
+              />
+            </Link>
+            <span>{user.displayName || "User"}</span>
+            <button onClick={logOut} className="logout-btn">
+              Logout
+            </button>
+          </div>
+        </div>
+      ) : (
+        // og eller om man ikke er logget inn vises log in knappen
+        <button onClick={signInWithGoogle} className="login-btn">
+          Log in
+        </button>
+      )}
+    </nav>
   );
 };
 
