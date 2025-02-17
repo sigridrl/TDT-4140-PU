@@ -1,146 +1,82 @@
-/* AddRental Page */
 .add-rental {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    min-height: 100vh;
-    background: linear-gradient(to bottom right, #007bff, #0056b3);
-    color: white;
-    font-family: 'Inter', sans-serif;
-    padding-top: 70px; /* Space for navbar */
-    box-sizing: border-box;
-    overflow-x: hidden;
-  }
-  
-  /* Form Styling */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(to bottom right, #007bff, #0056b3);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  padding-top: 70px;
+  box-sizing: border-box;
+}
+
+.add-rental form {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 500px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.add-rental h2 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.add-rental input,
+.add-rental textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.add-rental textarea {
+  min-height: 100px;
+  resize: none;
+}
+
+.add-rental button {
+  background: white;
+  color: #007bff;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.add-rental button:hover {
+  background: #f0f0f0;
+}
+
+@media (max-width: 768px) {
   .add-rental form {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 600px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    padding: 20px;
-    box-sizing: border-box;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    margin-top: 50px;
+    width: 95%;
   }
   
   .add-rental h2 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-    font-weight: bold;
-    text-align: center;
+    font-size: 1.8rem;
   }
-  
-  .add-rental input,
-  .add-rental textarea {
-    width: 100%;
-    padding: 12px 20px;
-    margin: 10px 0;
-    border: none;
-    border-radius: 8px;
-    background: white;
-    color: #333;
+}
+
+@media (max-width: 480px) {
+  .add-rental h2 {
+    font-size: 1.5rem;
+  }
+
+  .add-rental button {
     font-size: 1rem;
   }
-  
-  .add-rental input[type="number"] {
-    -moz-appearance: textfield;
-  }
-  
-  .add-rental input::placeholder,
-  .add-rental textarea::placeholder {
-    color: #777;
-  }
-  
-  .add-rental textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-  
-  .add-rental button {
-    background-color: #007bff;
-    color: white;
-    padding: 14px 28px;
-    border-radius: 30px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
-    border: none;
-    margin-top: 20px;
-  }
-  
-  .add-rental button:hover {
-    background-color: #0056b3;
-  }
-  
-  .add-rental button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-  
-  /* Fully Responsive Tweaks */
-  @media (max-width: 1024px) {
-    .add-rental form {
-      padding: 16px;
-    }
-  
-    .add-rental h2 {
-      font-size: 1.8rem;
-    }
-  
-    .add-rental input,
-    .add-rental textarea {
-      font-size: 0.9rem;
-      padding: 10px 16px;
-    }
-  
-    .add-rental button {
-      font-size: 1.1rem;
-      padding: 12px 24px;
-    }
-  }
-  
-  @media (max-width: 768px) {
-    .add-rental h2 {
-      font-size: 1.6rem;
-    }
-  
-    .add-rental input,
-    .add-rental textarea {
-      font-size: 0.9rem;
-      padding: 8px 14px;
-    }
-  
-    .add-rental button {
-      font-size: 1rem;
-      padding: 10px 20px;
-    }
-  }
-  
-  @media (max-width: 480px) {
-    .add-rental form {
-      width: 100%;
-      padding: 12px;
-    }
-  
-    .add-rental h2 {
-      font-size: 1.4rem;
-    }
-  
-    .add-rental input,
-    .add-rental textarea {
-      font-size: 0.8rem;
-      padding: 6px 12px;
-    }
-  
-    .add-rental button {
-      font-size: 0.9rem;
-      padding: 8px 16px;
-    }
-  }
-  
+}
+ 
