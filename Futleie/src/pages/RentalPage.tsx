@@ -21,7 +21,7 @@ const RentalPage = () => {
       if (data) {
         setRental(data);
         const user = await getUser(data.ownerId);
-        setOwnerName(user?.username || "Unknown User");
+        setOwnerName(user?.userName || "Unknown User");
       }
       setLoading(false);
     };
@@ -46,7 +46,7 @@ const RentalPage = () => {
     <div className="rental-page">
       {/* User info */}
       <div className="owner-info">
-        <img src="/default-user.png" alt="User" className="owner-avatar" />
+        <img src="/default-user.png" alt="pfp" className="owner-avatar" />
         <span className="owner-name">{ownerName}</span>
       </div>
 
