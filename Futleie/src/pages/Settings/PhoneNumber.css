@@ -1,0 +1,55 @@
+/* Form styling */
+.phone-container form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Tittelen */
+.phone-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    margin-top: 20px;
+    color: #333;
+    text-align: center;
+}
+
+/* Infotekst */
+.info-text {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #666;
+    text-align: left;
+    margin-bottom: 5px;
+    width: 100%;
+}
+
+/* Inputfelt */
+.phone-container input {
+    font-size: 1rem;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    width: 92%;
+    border: 1px solid #ccc;
+}
+
+/* Knapp */
+.phone-container button {
+    padding: 10px;
+    background-color: #45aab4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 70px;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+/* Hover-effekt på knapp */
+.phone-container button:hover {
+    background-color: #038db2;
+}

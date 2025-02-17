@@ -5,7 +5,7 @@
     align-items: center;
     width: 100vw; /* ✅ Full screen width */
     min-height: 100vh; /* ✅ Full screen height */
-    background: linear-gradient(to bottom right, #007bff, #0056b3);
+    background: linear-gradient(to bottom right, #45aab4, #038db2);
     color: white;
     font-family: 'Inter', sans-serif;
     padding-top: 70px; /* ✅ Space for navbar */

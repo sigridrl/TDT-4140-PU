@@ -1,0 +1,49 @@
+/* Form styling */
+.name-container form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.name-container input::placeholder {
+    font-size: 0.9rem;
+    color: #8888;
+}
+
+/* Tittelen */
+.name-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    margin-bottom: 1rem;
+    margin-top: 20px;
+    /* Fjern eventuell margin øverst */
+    color: #333;
+    text-align: center;
+}
+
+.name-container input {
+    font-size: 1rem;
+    padding: 10px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    width: 92%;
+    border: 1px solid #ccc;
+}
+
+.name-container button {
+    padding: 10px;
+    background-color: #45aab4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 70px;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+.name-container button:hover {
+    background-color: #038db2;
+}
