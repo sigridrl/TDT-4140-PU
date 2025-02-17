@@ -6,6 +6,7 @@ import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 import ProfilePage from "./pages/Profile";
+import SettingsPage from "./pages/Settings/SettingsPage";
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
@@ -26,6 +27,7 @@ const App = () => {
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </div>
     

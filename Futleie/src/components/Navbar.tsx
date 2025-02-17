@@ -1,9 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { auth, signInWithGoogle, logOut } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { Bell, MessageCircle, Plus, Settings } from "lucide-react"; // bare for ikoner
+import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
 
 const Navbar = () => {
