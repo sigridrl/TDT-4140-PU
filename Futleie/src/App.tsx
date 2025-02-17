@@ -14,6 +14,8 @@ import RentalPage from "./pages/RentalPage";
 import EditRental from "./pages/EditRental"; 
 import SearchPage from "./pages/SearchPage"; 
 
+const db = getFirestore();
+
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
   const [isPhoneNumberRegistered, setIsPhoneNumberRegistered] = useState<boolean | null>(null);
@@ -72,7 +74,8 @@ const App = () => {
           }
         />
         <Route
-          path="/create" element={user ? <AddRental /> : <Navigate to="/" />}/>
+          path="/create" element={user ? (isPhoneNumberRegistered ? <AddRental /> : <Navigate to="/firstlogin" />) : <Navigate to="/" />} />
+        <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/settings" element={<SettingsPage />} />
