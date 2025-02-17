@@ -1,0 +1,58 @@
+/* Container styling */
+.bio-container form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Tittelen */
+.bio-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 20px;
+    margin-bottom: 1rem;
+    color: #333;
+    text-align: center;
+}
+
+/* Infotekst */
+.info-text {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #666;
+    text-align: left;
+    margin-bottom: 5px;
+    width: 92%;
+}
+
+/* Tekstboks */
+.bio-container textarea {
+    font-size: 1rem;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    width: 92%;
+    height: 120px;
+    /* Juster høyden */
+    border: 1px solid #ccc;
+    resize: vertical;
+    /* Tillater vertikal resizing */
+}
+
+/* Lagre-knapp */
+.bio-container button {
+    padding: 10px;
+    background-color: #45aab4;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.3s;
+    margin-bottom: 70px;
+}
+
+.bio-container button:hover {
+    background-color: #038db2;
+}

@@ -4,6 +4,7 @@ import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
 import { User } from "../types/user";
 import { useNavigate } from "react-router-dom";
 
+// firebase config ting - hentes fra .env filen i root ved hjelp av import.meta.env
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_API_KEY,
   authDomain: import.meta.env.VITE_AUTH_DOMAIN,
