@@ -1,8 +1,8 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-
-// import { getAnalytics } from "firebase/analytics"; 
+import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+import { User } from "../types/user";
+import { useNavigate } from "react-router-dom";
 
 // firebase config ting - hentes fra .env filen i root ved hjelp av import.meta.env
 const firebaseConfig = {
@@ -15,28 +15,68 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_MEASUREMENT_ID,
 };
 
+// Initialiser Firebase
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
-// const analytics = getAnalytics(app);
+const db = getFirestore(app);
 
-const signInWithGoogle = async () => {
+// Hent bruker fra Firestore
+const getUserFromFirestore = async (uid: string): Promise<User | null> => {
+  const userRef = doc(db, "users", uid);
+  const userSnap = await getDoc(userRef);
+
+  return userSnap.exists() ? (userSnap.data() as User) : null;
+};
+
+// Lagre bruker i Firestore
+const saveUserToFirestore = async (user: User) => {
+  const userRef = doc(db, "users", user.uid);
+  await setDoc(userRef, user, { merge: true });
+};
+
+// Logg inn med Google og sjekk brukerdata
+export const signInWithGoogle = async () => {
   try {
     const result = await signInWithPopup(auth, provider);
-    console.log("User:", result.user);
+    const user = result.user;
+    const navigate = useNavigate();
+
+    const existingUser = await getUserFromFirestore(user.uid);
+
+    if (existingUser) {
+      if (!existingUser.phoneNumber) {
+        navigate("/firstlogin");
+      } else {
+        navigate("/create");
+      }
+    } else {
+      const newUser: User = {
+        uid: user.uid,
+        userName: "",
+        firstName: "",
+        lastName: "",
+        streetName: "",
+        streetNumber: "",
+        postNumber: "",
+        postLocation: "",
+        phoneNumber: "",
+        createdAt: new Date(),
+        bio: "",
+      }
+
+      await saveUserToFirestore(newUser);
+      navigate("/complete-profile");
+    }
   } catch (error) {
-    console.error("Error during sign-in:", error);
+    console.error("Feil ved innlogging:", error);
   }
 };
 
-const logOut = async () => {
-  try {
-    await signOut(auth);
-    console.log("User signed out");
-  } catch (error) {
-    console.error("Error during sign-out:", error);
-  }
+// Logg ut
+export const logOut = async () => {
+  await signOut(auth);
+  console.log("Bruker logget ut");
 };
-export { auth, signInWithGoogle, logOut };
-export default app;
-export const db = getFirestore(app);
+
+export { auth, provider, db };
