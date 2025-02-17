@@ -4,6 +4,7 @@ import { getFirestore } from "firebase/firestore";
 
 // import { getAnalytics } from "firebase/analytics"; 
 
+// firebase config ting - hentes fra .env filen i root ved hjelp av import.meta.env
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_API_KEY,
   authDomain: import.meta.env.VITE_AUTH_DOMAIN,

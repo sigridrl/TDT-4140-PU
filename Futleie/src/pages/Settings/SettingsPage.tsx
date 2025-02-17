@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import './SettingsPage.css';  // Importer CSS-filen
+import SettingsSidebar from './SettingsSidebar';
+import Username from './Username';
+import DeleteUser from './DeleteUser';
+import Name from './Name';
+import Address from './Address';
+import PhoneNumber from './PhoneNumber';
+import Bio from './Bio';
+
+
+
+const SettingsPage: React.FC = () => {
+    const [selectedSetting, setSelectSetting] = useState("Username");
+
+    return (
+        <div className="settings-page">
+            <div className='settings-content-container'>
+                <SettingsSidebar onSelect={setSelectSetting} />
+                <div className="settings-content">
+                    {selectedSetting === "Username" && <Username />}
+                    {selectedSetting === "Name" && <Name />}
+                    {selectedSetting === "Address" && <Address />}
+                    {selectedSetting === "PhoneNumber" && <PhoneNumber />}
+                    {selectedSetting === "Bio" && <Bio />}
+                    {selectedSetting === "DeleteUser" && <DeleteUser />}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default SettingsPage;

@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { auth, signInWithGoogle, logOut } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { Bell, MessageCircle, Plus, Search } from "lucide-react";
+import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
 
 const Navbar = () => {
@@ -55,31 +55,29 @@ const Navbar = () => {
             <Plus size={16} /> Lag listing
           </Link>
           <button className="icon-btn">
-<MessageCircle size={24} />
-</button>
+            <MessageCircle size={24} />
+          </button>
+          <Link to="/settings" className="icon-btn">
+            <Settings size={24} />
+          </Link>
           <button className="icon-btn">
             <Bell size={24} />
           </button>
           {/* Profilbilde og navn */}
-          <div className="profile">
-            <Link to="/profile">
-              <img
-                src={user.photoURL || "/default-avatar.png"}
-                alt="Profile"
-                className="profile-pic"
-              />
-            </Link>
-            <span>{user.displayName || "User"}</span>
-            <button onClick={logOut} className="logout-btn">Logg ut</button>
-          </div>
-        </div>
-      ) : (
-        // og eller om man ikke er logget inn vises log in knappen
-        <button onClick={signInWithGoogle} className="login-btn">
-          Logg in
-        </button>
-      )}
-    </nav>
+      <div className="profile">
+        <img src={user.photoURL || "/default-avatar.png"} alt="Profile" className="profile-pic" />
+        <span>{user.displayName || "User"}</span>
+        <button onClick={logOut} className="logout-btn">Logout</button>
+      </div>
+    </div>
+  ) : (
+    // og eller om man ikke er logget inn vises log in knappen
+    <button onClick={signInWithGoogle} className="login-btn">
+      Log in
+    </button>
+  )
+}
+    </nav >
   );
 };
 
