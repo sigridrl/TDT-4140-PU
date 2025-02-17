@@ -7,6 +7,7 @@ import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 import SearchPage from "./pages/SearchPage"
 import RentalPage from "./pages/RentalPage";
+import EditRental from "./pages/EditRental"; // Ensure the file exists and is correctly named
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
@@ -20,7 +21,7 @@ const App = () => {
         <Route path="/create" element={user ? <AddRental /> : <Navigate to="/" />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/listing/:id" element={<RentalPage />} /> 
-
+        <Route path="/edit/:id" element={<EditRental />} /> 
       </Routes>
     </div>
     
