@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { getRental } from "../services/rentalService";
 import { getUser } from "../services/rentalService";
 import { Rental } from "../types/rental";
-import { Heart, MessageCircle, ShoppingBag } from "lucide-react"; // Lucide icons
+import { Heart, MessageCircle, ShoppingBag } from "lucide-react"; 
 import "./RentalPage.css";
 
 const RentalPage = () => {
@@ -26,8 +26,8 @@ const RentalPage = () => {
     fetchRental();
   }, [id]);
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (!rental) return <div className="error">Listing not found.</div>;
+  if (loading) return <div className="loading">Laster...</div>;
+  if (!rental) return <div className="error">Objekt ikke funnet.</div>;
 
   return (
     <div className="rental-page">
@@ -37,19 +37,18 @@ const RentalPage = () => {
         <span className="owner-name">{ownerName}</span>
       </div>
 
-      {/* Rental image */}
       <img src={rental.imageUrl} alt={rental.title} className="rental-image" />
 
       {/* Buttons */}
       <div className="rental-actions">
         <button className="btn btn-ghost">
-          <Heart className="icon" /> Save
+          <Heart className="icon" /> Lagre
         </button>
-        <button className="btn btn-outline">
-          <MessageCircle className="icon" /> Message
+        <button className="btn btn-ghost">
+          <MessageCircle className="icon" /> Send melding
         </button>
         <button className="btn btn-primary">
-          <ShoppingBag className="icon" /> Rent
+          <ShoppingBag className="icon" /> Lån
         </button>
       </div>
 
