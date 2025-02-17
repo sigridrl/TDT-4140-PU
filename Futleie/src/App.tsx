@@ -8,7 +8,8 @@ import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 import FirstLogin from "./pages/FirstLogin";
-
+import ProfilePage from "./pages/Profile";
+import SettingsPage from "./pages/Settings/SettingsPage";
 // Initialiser Firestore
 const db = getFirestore();
 
@@ -74,6 +75,8 @@ const App = () => {
           element={user ? (isPhoneNumberRegistered ? <AddRental /> : <Navigate to="/firstlogin" />) : <Navigate to="/" />}
         />
         <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </div>
   );
