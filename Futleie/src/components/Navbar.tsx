@@ -1,12 +1,14 @@
+import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { auth, signInWithGoogle, logOut } from "../services/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { Bell, MessageCircle, Plus } from "lucide-react"; // bare for ikoner
+import { Bell, MessageCircle, Plus, Search } from "lucide-react";
 import "./Navbar.css";
 
 const Navbar = () => {
   const [user, setUser] = useState<User | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -15,6 +17,18 @@ const Navbar = () => {
     return () => unsubscribe();
   }, []);
 
+  const handleSearch = () => {
+    if (!searchTerm.trim()) return; // Hindrer søk hvis feltet er tomt
+    navigate(`/search?query=${searchTerm}`);
+    setSearchTerm(""); // Tømmer søkefeltet etter søk
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      handleSearch();
+    }
+  };
+
   return (
     <nav className="navbar">
       {/* Logo? viss vi skal lage en selv */}
@@ -22,18 +36,27 @@ const Navbar = () => {
         Futleie
       </Link>
 
-      {/* søkefelt, */}
-      <input type="text" placeholder="Search..." className="search-bar" />
+      {/* Søkefelt */}
+      <input
+        type="text"
+        placeholder="Hva ser du etter?"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        onKeyDown={handleKeyDown}
+        className="search-bar"
+      />
+      <button className="icon-btn" onClick={handleSearch} disabled={!searchTerm.trim()}>
+        <Search size={24} />
+      </button>
 
-      {/* knapper: vvises bare om man er logget inn */}
       {user ? (
         <div className="nav-actions">
           <Link to="/create" className="create-btn">
-            <Plus size={16} /> Create Listing
+            <Plus size={16} /> Lag listing
           </Link>
           <button className="icon-btn">
-            <MessageCircle size={24} />
-          </button>
+<MessageCircle size={24} />
+</button>
           <button className="icon-btn">
             <Bell size={24} />
           </button>
@@ -47,15 +70,13 @@ const Navbar = () => {
               />
             </Link>
             <span>{user.displayName || "User"}</span>
-            <button onClick={logOut} className="logout-btn">
-              Logout
-            </button>
+            <button onClick={logOut} className="logout-btn">Logg ut</button>
           </div>
         </div>
       ) : (
         // og eller om man ikke er logget inn vises log in knappen
         <button onClick={signInWithGoogle} className="login-btn">
-          Log in
+          Logg in
         </button>
       )}
     </nav>
