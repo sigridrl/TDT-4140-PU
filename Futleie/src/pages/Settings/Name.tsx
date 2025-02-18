@@ -9,7 +9,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 
 const Name: React.FC = () => {
     const [user] = useAuthState(auth);
-    const [firsName, setFirstName] = useState<string>("");
+    const [firstName, setFirstName] = useState<string>("");
     const [lastName, setLastName] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -56,6 +56,9 @@ const Name: React.FC = () => {
             if (name.length < 2 || !/^[a-zA-Z]+$/.test(name)) {
                 return false; 
             }
+            if (name.length === 0 || name === null) {
+                return false;
+            }
         }
         return true;
     };
@@ -66,7 +69,7 @@ const Name: React.FC = () => {
         if (!user) return;
 
 
-        if (!validateNames(firsName) || !validateNames(lastName)) {
+        if (!validateNames(firstName) || !validateNames(lastName)) {
             setError("Hvert navn må bestå av mint to bokstaver, og kun bokstaver.");
             setSuccess(null);
             return;
@@ -77,7 +80,7 @@ const Name: React.FC = () => {
 
         try {
             const userRef = doc(db, "users", user.uid);
-            await setDoc(userRef, { firsName, lastName }, { merge: true });
+            await setDoc(userRef, { firstName, lastName }, { merge: true });
             setSuccess("For- og etternavn er oppdatert!");
             setError(null);
         } catch (err) {
@@ -102,7 +105,7 @@ const Name: React.FC = () => {
                     id="first-name"
                     name="firstName"
                     placeholder="Fornavn"
-                    value={firsName}
+                    value={firstName}
                     onChange={handleInputChange}
                     className="input-field"
                 />
@@ -120,7 +123,7 @@ const Name: React.FC = () => {
                 </button>
             </form>
             {success && <p className="success-message">{success}</p>}
-            {error && <p className="error-message">{error}</p>} {/* Error message below button */}
+            {error && <p className="error-message">{error}</p>} 
         </div>
     );
 };
