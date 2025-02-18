@@ -5,9 +5,14 @@ import "./cardGrid.css";
 import "../components/topBar.css";
 import TopBarEffect from "../components/topBar"; // Eller riktig sti
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuthState } from "react-firebase-hooks/auth";
+import { auth, db } from "../services/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
-const ProfilePage = () => {
+const ProfilePage: React.FC = () => {
+  const [user] = useAuthState(auth);
+  const [bio, setBio] = useState<string>("");
   const navigate = useNavigate();
   const [annonseCards, setAnnonseCards] = useState<JSX.Element[]>([]); // State for annonsekortene
 
@@ -19,6 +24,27 @@ const ProfilePage = () => {
     ]);
   };
 
+  useEffect(() => {
+    if (user) {
+      const fetchUserData = async () => {
+        const userRef = doc(db, "users", user.uid);
+        try {
+          const userSnapshot = await getDoc(userRef);
+          if (userSnapshot.exists()) {
+            const userData = userSnapshot.data();
+            setBio(userData.bio);
+          } else {
+            const defaultBio = "Du har ikke laget en bio enda";
+            setBio(defaultBio);
+          }
+        } catch (error) {
+          console.error("Feil ved henting fra Firestore", error);
+        }
+      };
+      fetchUserData();
+    }
+  }, [user]);
+
   // Funksjon for å fjerne det siste annonsekortet
   const handleRemoveAnnonseCard = () => {
     setAnnonseCards(annonseCards.slice(0, -1));
@@ -26,7 +52,7 @@ const ProfilePage = () => {
 
   // Funksjon for å håndtere "Rediger bio" klikk
   const handleEditBioClicked = () => {
-    navigate("/bio");
+    navigate("/settings");
   };
   return (
     <div className="ProfilePage">
@@ -35,14 +61,7 @@ const ProfilePage = () => {
           <h1 className="info">Velkommen til profilen din!</h1>{" "}
           {/* Dette blir vist i top baren */}
           <div className="h2-container">
-            <h2 className="bio">
-              {" "}
-              Her skal din bio være, men nå er det hardkodet inn! Lorem, ipsum
-              dolor sit amet consectetur adipisicing elit. Ad dolore labore vero
-              veritatis repellendus ullam provident, inventore fuga quia
-              architecto alias laborum doloremque magni soluta? Commodi placeat
-              dicta expedita atque?
-            </h2>
+            <h2 className="bio"> {bio}</h2>
             <button onClick={handleEditBioClicked}>Rediger bio</button>
           </div>
         </div>
