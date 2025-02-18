@@ -73,4 +73,13 @@
     justify-content: center;
     padding: 20px;
   }
+
+  .card-link {
+    display: block;
+    text-decoration: none; /* Fjerner eventuelle standard linker */
+  }
+  
+  .card-link .rental-card-content {
+    pointer-events: none; /* Hindre at barn (underkomponenter) i RentalCard blir klikkbare */
+  }
   

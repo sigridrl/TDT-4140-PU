@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, query, where, doc, getDoc } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  doc,
+  getDoc,
+} from "firebase/firestore";
 import { db } from "../services/firebase";
 import RentalCard from "../pages/RentalCard"; // Import RentalCard component
 import { Rental } from "../types/rental"; // Import the Rental type
@@ -31,7 +38,7 @@ const ProfilePage: React.FC = () => {
           where("ownerId", "==", user.uid) // Filter by the current user's ID
         );
         const querySnapshot = await getDocs(q);
-        const rentalsData: Rental[] = querySnapshot.docs.map(doc => ({
+        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Rental[];
@@ -95,10 +102,13 @@ const ProfilePage: React.FC = () => {
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
-          <div className="cardGrid"> {/* Use cardGrid.css here */}
+          <div className="cardGrid">
+            {" "}
+            {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
-                <RentalCard
+                <Link
+                  to={`/listing/${rental.id}`}
                   key={rental.id}
                   title={rental.title}
                   description={rental.description}

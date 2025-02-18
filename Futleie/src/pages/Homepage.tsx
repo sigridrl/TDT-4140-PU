@@ -5,6 +5,7 @@ import RentalCard from "../pages/RentalCard"; // Import RentalCard component
 import { Rental } from "../types/rental"; // Import the Rental type
 import "./Homepage.css";
 import "./cardGrid.css";
+import { Link } from "react-router-dom";
 
 const Homepage = () => {
   const [rentals, setRentals] = useState<Rental[]>([]); // State for rentals
@@ -16,7 +17,7 @@ const Homepage = () => {
       try {
         // Get all rentals from Firestore
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        const rentalsData: Rental[] = querySnapshot.docs.map(doc => {
+        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => {
           const rentalData = doc.data();
 
           // Ensure all required fields are present before creating a Rental object
@@ -78,7 +79,8 @@ const Homepage = () => {
           <div className="cardGrid">
             {rentals.length > 0 ? (
               rentals.map((rental) => (
-                <RentalCard
+                <Link
+                  to={`/listing/${rental.id}`}
                   key={rental.id}
                   title={rental.title}
                   description={rental.description}
