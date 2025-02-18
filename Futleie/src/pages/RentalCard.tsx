@@ -2,6 +2,9 @@ import React from "react";
 import { Timestamp } from "firebase/firestore"; // Importer Timestamp fra Firebase
 import "./RentalCard.css";
 
+// Import the placeholder image
+import placeholderImage from "../assets/futleie.jpg"; // Update the path if needed
+
 interface RentalCardProps {
   title: string;
   description: string;
@@ -24,18 +27,29 @@ const RentalCard: React.FC<RentalCardProps> = ({
 
   // Funksjon for å formatere datoen som "16. mars"
   const formatDate = (timestamp: number | Timestamp) => {
-    // Hvis createdAt er et Timestamp-objekt, konverter til number (milliseconds)
     const date = timestamp instanceof Timestamp 
-      ? timestamp.toDate()  // konverterer Timestamp til JavaScript Date
-      : new Date(timestamp); // Hvis det er et nummer (timestamp)
+      ? timestamp.toDate() 
+      : new Date(timestamp); 
 
     const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
     return date.toLocaleDateString('no-NO', options);  // Formaterer datoen til norsk format
   };
 
+  // Funksjon for å håndtere feilmeldinger ved bildeinnlasting
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    // If image fails to load, use the imported placeholder
+    e.currentTarget.src = placeholderImage;
+  };
+
   return (
     <div className="card">
-      <img className="card-image" src={imageUrl || "/placeholder.jpg"} alt={title} />
+      {/* If imageUrl is unavailable or fails, use the placeholder */}
+      <img
+        className="card-image"
+        src={imageUrl || placeholderImage} // Fallback to placeholder if imageUrl is missing
+        alt={title}
+        onError={handleImageError} // Use the placeholder on error
+      />
       <h2 className="title">{title}</h2>
       <p className="description">{description}</p>
       <p className="price">{price} kr/dag</p>

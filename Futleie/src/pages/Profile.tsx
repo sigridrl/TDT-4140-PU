@@ -8,13 +8,13 @@ import { getAuth } from "firebase/auth"; // For å hente innlogget bruker
 import TopBarEffect from "../components/topBar"; // Eller riktig sti
 import "./Homepage.css";
 import "./profile.css";
-import "./cardGrid.css";
+import "./cardGrid.css"; // Importer cardGrid.css for styling av griden
 import "../components/topBar.css";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
   const [rentals, setRentals] = useState<Rental[]>([]); // Bruker state for annonser
-  const [users, setUsers] = useState<{ [key: string]: string }>({}); // Bruker state for eiernavn
+  const [users, setUsers] = useState<{ [key: string]: { name: string; bio: string } }>({}); // Bruker state for eiernavn og bio
   const [loading, setLoading] = useState(true); // For å vise lastestatus
 
   useEffect(() => {
@@ -39,22 +39,25 @@ const ProfilePage = () => {
 
           setRentals(rentalsData);
 
-          // Hent eierens navn for hver annonse
+          // Hent eierens navn og bio for hver annonse
           const ownerIds = rentalsData.map((rental) => rental.ownerId);
           const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Unike ownerId-er
 
-          // Hent brukerens navn (fornavn og etternavn) fra Firestore
-          const usersData: { [key: string]: string } = {};
+          // Hent brukerens navn og bio fra Firestore
+          const usersData: { [key: string]: { name: string; bio: string } } = {};
           for (const ownerId of uniqueOwnerIds) {
             const userRef = doc(db, "users", ownerId);
             const userDoc = await getDoc(userRef);
             if (userDoc.exists()) {
               const userData = userDoc.data();
-              usersData[ownerId] = `${userData.firstName} ${userData.lastName}`;
+              usersData[ownerId] = {
+                name: `${userData.firstName} ${userData.lastName}`,
+                bio: userData.bio || "Ingen bio tilgjengelig", // Sett en standardtekst om bio ikke finnes
+              };
             }
           }
 
-          setUsers(usersData); // Sett inn brukerens navn i state
+          setUsers(usersData); // Sett inn brukerens navn og bio i state
         }
       } catch (error) {
         console.error("Feil ved henting av data:", error);
@@ -72,7 +75,8 @@ const ProfilePage = () => {
         <div className="topBarProfile">
           <h1 className="info">Velkommen til profilen din!</h1>
           <div className="h2-container">
-            <h2 className="bio">Her er din bio</h2>
+            {/* Vis brukerens bio */}
+            <h2 className="bio">{users[getAuth().currentUser?.uid || ""]?.bio || "Her er din bio"}</h2>
             <button onClick={() => navigate("/settings")}>Rediger bio</button>
           </div>
         </div>
@@ -83,7 +87,7 @@ const ProfilePage = () => {
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
-          <div className="listings-grid">
+          <div className="cardGrid"> {/* Bruker cardGrid.css her */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <RentalCard
@@ -94,7 +98,7 @@ const ProfilePage = () => {
                   location={rental.location}
                   imageUrl={rental.imageUrl}
                   createdAt={rental.createdAt}
-                  ownerName={users[rental.ownerId] || "Ukjent eier"} // Bruker ownerName i stedet for ownerId
+                  ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Bruker ownerName i stedet for ownerId
                 />
               ))
             ) : (

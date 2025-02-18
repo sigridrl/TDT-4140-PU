@@ -4,6 +4,7 @@ import { db } from "../services/firebase";
 import RentalCard from "../pages/RentalCard";
 import { Rental } from "../types/rental"; // Importer Rental-typen
 import "./Homepage.css";
+import "./cardGrid.css";
 
 const Homepage = () => {
   const [rentals, setRentals] = useState<Rental[]>([]); // State for annonser
@@ -70,7 +71,7 @@ const Homepage = () => {
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
-          <div className="listings-grid">
+          <div className="cardGrid">
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <RentalCard
