@@ -88,7 +88,7 @@ const SearchPage = () => {
               imageUrl={rental.imageUrl || ""} // Håndter valgfritt bilde-URL
               createdAt={rental.createdAt} // Bruk den direkte, som et tidsstempel
               ownerName={ownerNames[rental.ownerId]
-                ? `${ownerNames[rental.ownerId].name} (${ownerNames[rental.ownerId].phoneNumber})`
+                ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
                 : "Ukjent eier"
               }
             />
