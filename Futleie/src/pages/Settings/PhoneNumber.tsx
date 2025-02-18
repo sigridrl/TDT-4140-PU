@@ -56,7 +56,7 @@ const PhoneNumber: React.FC = () => {
 
         try {
             const userRef = doc(db, "users", user.uid);
-            await setDoc(userRef, { userName: number }, { merge: true });
+            await setDoc(userRef, { phoneNumber: number }, { merge: true });
             setSuccess("Telefonnummeret er oppdatert!");
             setError(null);
         } catch (err) {
