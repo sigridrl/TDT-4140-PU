@@ -32,9 +32,12 @@ const ProfilePage: React.FC = () => {
           const userSnapshot = await getDoc(userRef);
           if (userSnapshot.exists()) {
             const userData = userSnapshot.data();
-            setBio(userData.bio);
+            setBio(
+              userData.bio || "Gå til innstillinger for å legge inn din Bio"
+            );
           } else {
-            const defaultBio = "Du har ikke laget en bio enda";
+            const defaultBio =
+              "Dette er ikke en bruker og dette er en generisk bio";
             setBio(defaultBio);
           }
         } catch (error) {
