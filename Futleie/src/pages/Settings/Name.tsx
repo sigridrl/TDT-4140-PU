@@ -17,7 +17,7 @@ const Name: React.FC = () => {
 
     useEffect(() => {
         if (user) {
-            const fetchUsername = async () => {
+            const fetchName = async () => {
                 try {
                     const userRef = doc(db, "users", user.uid);
                     const docSnapshot = await getDoc(userRef);
@@ -37,7 +37,7 @@ const Name: React.FC = () => {
                 }
             };
 
-            fetchUsername();
+            fetchName();
         }
     }, [user]);
 
