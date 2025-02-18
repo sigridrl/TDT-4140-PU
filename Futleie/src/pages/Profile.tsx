@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs, query, where, doc, getDoc } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  doc,
+  getDoc,
+} from "firebase/firestore";
 import { db } from "../services/firebase";
 import RentalCard from "../pages/RentalCard";
 import { Rental } from "../types/rental"; // Importer Rental-typen
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth"; // For å hente innlogget bruker
-import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
+import { useAuthState } from "react-firebase-hooks/auth"; // Hook for user auth state
 import TopBarEffect from "../components/topBar"; // Eller riktig sti
 import "./Homepage.css";
 import "./profile.css";
@@ -13,10 +20,12 @@ import "./cardGrid.css"; // Importer cardGrid.css for styling av griden
 import "../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(getAuth());  // Use the auth hook correctly to get user
+  const [user] = useAuthState(getAuth()); // Use the auth hook correctly to get user
   const [bio, setBio] = useState<string>(""); // User's own bio
   const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
-  const [users, setUsers] = useState<{ [key: string]: { name: string; bio: string } }>({}); // Object to store user info (name, bio) for each rental owner
+  const [users, setUsers] = useState<{
+    [key: string]: { name: string; bio: string };
+  }>({}); // Object to store user info (name, bio) for each rental owner
   const [loading, setLoading] = useState(true); // For loading state
   const navigate = useNavigate();
 
@@ -31,7 +40,7 @@ const ProfilePage: React.FC = () => {
           where("ownerId", "==", user.uid) // Filter by the current user's ID
         );
         const querySnapshot = await getDocs(q);
-        const rentalsData: Rental[] = querySnapshot.docs.map(doc => ({
+        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Rental[];
@@ -49,7 +58,7 @@ const ProfilePage: React.FC = () => {
         }
 
         // Fetch names and bios for rental owners
-        const ownerIds = rentalsData.map(rental => rental.ownerId);
+        const ownerIds = rentalsData.map((rental) => rental.ownerId);
         const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
 
         const usersData: { [key: string]: { name: string; bio: string } } = {};
@@ -95,19 +104,27 @@ const ProfilePage: React.FC = () => {
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
-          <div className="cardGrid"> {/* Use cardGrid.css here */}
+          <div className="cardGrid">
+            {" "}
+            {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
-                <RentalCard
+                <Link
+                  to={`/listing/${rental.id}`}
                   key={rental.id}
-                  title={rental.title}
-                  description={rental.description}
-                  price={rental.price}
-                  location={rental.location}
-                  imageUrl={rental.imageUrl}
-                  createdAt={rental.createdAt}
-                  ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Access ownerName from the users state
-                />
+                  className="card-link"
+                >
+                  <RentalCard
+                    key={rental.id}
+                    title={rental.title}
+                    description={rental.description}
+                    price={rental.price}
+                    location={rental.location}
+                    imageUrl={rental.imageUrl}
+                    createdAt={rental.createdAt}
+                    ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Access ownerName from the users state
+                  />
+                </Link>
               ))
             ) : (
               <p>Du har ingen annonser.</p>

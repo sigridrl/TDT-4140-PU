@@ -5,6 +5,7 @@ import RentalCard from "../pages/RentalCard";
 import { Rental } from "../types/rental"; // Importer Rental-typen
 import "./Homepage.css";
 import "./cardGrid.css";
+import { Link } from "react-router-dom";
 
 const Homepage = () => {
   const [rentals, setRentals] = useState<Rental[]>([]); // State for annonser
@@ -15,17 +16,17 @@ const Homepage = () => {
     const fetchRentals = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        const rentalsData: Rental[] = querySnapshot.docs.map(doc => {
+        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => {
           const rentalData = doc.data();
 
           // Sørg for at alle nødvendige felter finnes før du lager et Rental-objekt
           const rental: Rental = {
             id: doc.id,
-            title: rentalData.title || "",  // Fallback dersom feltene mangler
+            title: rentalData.title || "", // Fallback dersom feltene mangler
             description: rentalData.description || "",
-            price: rentalData.price || 0,  // Du kan bruke en standardverdi her hvis nødvendig
+            price: rentalData.price || 0, // Du kan bruke en standardverdi her hvis nødvendig
             location: rentalData.location || "",
-            imageUrl: rentalData.imageUrl || "",  // Hvis du har bilde-URL
+            imageUrl: rentalData.imageUrl || "", // Hvis du har bilde-URL
             createdAt: rentalData.createdAt || 0, // Lager som tidsstempel (sekunder eller millisekunder)
             ownerId: rentalData.ownerId || "", // Sørg for at ownerId er definert
           };
@@ -49,7 +50,9 @@ const Homepage = () => {
           const userDoc = await getDoc(userRef);
           if (userDoc.exists()) {
             const userData = userDoc.data();
-            ownerNamesData[ownerId] = `${userData.firstName} ${userData.lastName}`;
+            ownerNamesData[
+              ownerId
+            ] = `${userData.firstName} ${userData.lastName}`;
           }
         }
 
@@ -74,16 +77,22 @@ const Homepage = () => {
           <div className="cardGrid">
             {rentals.length > 0 ? (
               rentals.map((rental) => (
-                <RentalCard
+                <Link
+                  to={`/listing/${rental.id}`}
                   key={rental.id}
-                  title={rental.title}
-                  description={rental.description}
-                  price={rental.price}
-                  location={rental.location}
-                  imageUrl={rental.imageUrl}
-                  createdAt={rental.createdAt}  // Sender tidsstempel som number
-                  ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
-                />
+                  className="card-link"
+                >
+                  <RentalCard
+                    key={rental.id}
+                    title={rental.title}
+                    description={rental.description}
+                    price={rental.price}
+                    location={rental.location}
+                    imageUrl={rental.imageUrl}
+                    createdAt={rental.createdAt} // Sender tidsstempel som number
+                    ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                  />
+                </Link>
               ))
             ) : (
               <p>Ingen annonser tilgjengelig.</p>
