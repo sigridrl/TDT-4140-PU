@@ -33,7 +33,7 @@ const Homepage = () => {
           <p>Lån klær, verktøy & sportsutstyr fra folk i nærheten.</p>
           {user ? (
             <button onClick={handleCreateListing} className="cta-btn">
-              + Lag en listing
+              + Lag annonse
             </button>
           ) : (
             <a href="/login" className="cta-btn">Bli med nå!</a>

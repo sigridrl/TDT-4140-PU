@@ -12,7 +12,7 @@ const Bio: React.FC = () => {
 
     return (
         <div className="bio-container">
-            <h1 className="bio-title">Bio</h1>
+            <h1 className="bio-title">Biografi</h1>
             <form onSubmit={handleSubmit}>
                 <p className="info-text">Skriv en kort beskrivelse om deg selv (maks 200 tegn).</p>
                 <textarea
@@ -22,9 +22,9 @@ const Bio: React.FC = () => {
                     maxLength={200}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="Skriv din bio her..."
+                    placeholder="Skriv din biografi her..."
                 />
-                <button type="submit">Oppdater bio</button>
+                <button type="submit">Oppdater biografi</button>
             </form>
         </div>
     );

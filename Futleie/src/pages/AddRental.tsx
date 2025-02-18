@@ -17,7 +17,7 @@ const AddRental = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!user) return alert("You must be logged in to add a rental!");
+    if (!user) return alert("Du må være logget inn");
 
     const newRental = {
       title,
@@ -33,7 +33,7 @@ const AddRental = () => {
       const id = await addRental(newRental);
       navigate(`/listing/${id}`);
     } catch (error) {
-      alert("Failed to add rental");
+      alert("Fikk ikke til å lage annonse");
     }
     setLoading(false);
   };
@@ -41,23 +41,23 @@ const AddRental = () => {
   return (
     <div className="add-rental">
       <form onSubmit={handleSubmit}>
-        <h2>Add Listing</h2>
+        <h2>Lag annonse</h2>
         <input
           type="text"
-          placeholder="Title"
+          placeholder="Tittel"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
         <textarea
-          placeholder="Description"
+          placeholder="Beskrivelse"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
         />
         <input
           type="number"
-          placeholder="Price"
+          placeholder="Pris"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           min="0"
@@ -65,20 +65,20 @@ const AddRental = () => {
         />
         <input
           type="text"
-          placeholder="Location"
+          placeholder="Sted"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           required
         />
         <input
           type="text"
-          placeholder="Image URL"
+          placeholder="BIlde (URL)"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
-          {loading ? "Adding..." : "Add Rental"}
+          {loading ? "Legger ut..." : "Legg ut"}
         </button>
       </form>
     </div>

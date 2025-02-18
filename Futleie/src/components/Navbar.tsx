@@ -56,7 +56,7 @@ const Navbar = () => {
       {user ? (
         <div className="nav-actions">
           <Link to="/create" className="create-btn">
-            <Plus size={16} /> Lag listing
+            <Plus size={16} /> Lei ut
           </Link>
           <button className="icon-btn">
             <MessageCircle size={24} />
@@ -78,7 +78,7 @@ const Navbar = () => {
             </Link>
             <span>{user.displayName || "User"}</span>
             <button onClick={logOut} className="logout-btn">
-              Logout
+              Logg ut
             </button>
           </div>
         </div>

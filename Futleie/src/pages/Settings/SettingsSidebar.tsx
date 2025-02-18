@@ -15,7 +15,7 @@ const SettingsSidebar: React.FC<ChangePage> = ({ onSelect }) => {
                     <li className="sidebar-item" onClick={() => onSelect("Name")}>For- og etternavn</li>
                     <li className="sidebar-item" onClick={() => onSelect("Address")}>Adresse</li>
                     <li className="sidebar-item" onClick={() => onSelect("PhoneNumber")}>Telefonnummer</li>
-                    <li className="sidebar-item" onClick={() => onSelect("Bio")}>Bio</li>
+                    <li className="sidebar-item" onClick={() => onSelect("Bio")}>Biografi</li>
                     <li className="sidebar-item" onClick={() => onSelect("DeleteUser")}>Slett min bruker</li>
                 </ul>
             </div>
