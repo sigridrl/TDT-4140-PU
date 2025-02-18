@@ -14,7 +14,7 @@ const Address: React.FC = () => {
                     <input type="text" id="postal-code" name="PostalCode" placeholder="Postnummer" />
                     <input type="text" id="city" name="City" placeholder="Poststed" />
                 </div>
-                <button type="submit">Oppdater Adresse</button>
+                <button type="submit">Oppdater adresse</button>
             </form>
         </div>
     );

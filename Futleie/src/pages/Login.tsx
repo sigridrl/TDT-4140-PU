@@ -19,10 +19,10 @@ const Login = () => {
         <div>
           <p>Welcome, {user.displayName}</p>
           <img src={user.photoURL || ""} alt="Profile" width={50} height={50} />
-          <button onClick={logOut}>Logout</button>
+          <button onClick={logOut}>Logg ut</button>
         </div>
       ) : (
-        <button onClick={signInWithGoogle}>Sign in with Google</button>
+        <button onClick={signInWithGoogle}>Logg inn med Google</button>
       )}
     </div>
   );

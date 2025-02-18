@@ -1,4 +1,4 @@
-import AnnonseCard from "./AnnonseCard";
+import AnnonseCard from "./RentalCard";
 import "./Homepage.css";
 import "./profile.css";
 import "./cardGrid.css";

@@ -8,7 +8,7 @@ const Name: React.FC = () => {
             <form>
                     <input type="text" id="first-name" name="First" placeholder="Fornavn" />
                     <input type="text" id="last-name" name="Last" placeholder="Etternavn" />
-                    <button type="submit">Rediger</button>
+                    <button type="submit">Oppdater navn</button>
                 </form>
             </div>
     );
