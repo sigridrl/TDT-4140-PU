@@ -1,80 +1,103 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "../services/firebase";
+import RentalCard from "../pages/RentalCard"; // Importer RentalCard-komponenten
+import { Rental as RentalType } from "../types/rental"; // Importer Rental som RentalType for å unngå navnekonflikt
+import "./cardGrid.css"; // Importer cardGrid-styling
 
-// definerer typene for leie i databasen
-interface Rental {
-  title: string;
-  description: string;
-  location: string;
-  price: number;
-  ownerId: string;
-  createdAt: { seconds: number };
-  imageUrl: string;
+// Definerer typen for leie i databasen, men bruker RentalType for å unngå konflikter
+interface Rental extends RentalType {
+  // ingen endringer i feltene, men det kan utvides om nødvendig
 }
 
 const SearchPage = () => {
-  const [results, setResults] = useState<Rental[]>([]);
-  const [error, setError] = useState("");
-  const location = useLocation();
+  const [results, setResults] = useState<Rental[]>([]); // State for leieannonser hentet fra Firestore
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string, phoneNumber: string } }>({}); // Eierens navn og telefonnummer etter ID
+  const [error, setError] = useState(""); // Feilmelding
+  const location = useLocation(); // Hent URL søkeparametre
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
-    const searchTerm = searchParams.get("query")?.toLowerCase() || "";
+    const searchTerm = searchParams.get("query")?.toLowerCase() || ""; // Finner søkeordet
 
-    const handleSearch = async () => {
+    const fetchRentals = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        const allResults = querySnapshot.docs.map((doc) => doc.data() as Rental);
-        const filteredResults = allResults.filter((rental) =>
+        const allRentals: Rental[] = querySnapshot.docs.map(doc => doc.data() as Rental);
+
+        // Filtrer resultatene basert på søketerm
+        const filteredRentals = allRentals.filter((rental) =>
           rental.title.toLowerCase().includes(searchTerm) ||
           rental.description.toLowerCase().includes(searchTerm)
         );
-        
-        setResults(filteredResults);
-        setError(filteredResults.length === 0 ? "" : "");
+
+        setResults(filteredRentals);
+
+        // Få unike ownerId-er for å hente eiernes navn og telefonnummer
+        const ownerIds = filteredRentals.map(rental => rental.ownerId);
+        const uniqueOwnerIds = Array.from(new Set(ownerIds));
+
+        // Hent eiernavn og telefonnummer for hver unik ownerId
+        const ownerData: { [key: string]: { name: string, phoneNumber: string } } = {};
+        for (const ownerId of uniqueOwnerIds) {
+          const userRef = doc(db, "users", ownerId);
+          const userDoc = await getDoc(userRef);
+          if (userDoc.exists()) {
+            const userData = userDoc.data();
+            ownerData[ownerId] = {
+              name: `${userData.firstName} ${userData.lastName}`,
+              phoneNumber: userData.phoneNumber || "Ukjent nummer", // Hent telefonnummer
+            };
+          }
+        }
+
+        setOwnerNames(ownerData); // Lagre eierens navn og telefonnummer
+
       } catch (err) {
         setError("En feil skjedde ved henting av resultat.");
+        console.error("Feil ved henting av data:", err);
       }
     };
 
     if (searchTerm) {
-      handleSearch();
+      fetchRentals();
     }
-  }, [location.search]);
+  }, [location.search]); // Kjør effekt når søkeparametrene i URL-en endres
 
   return (
-    <>
-      <div className="search-page">
-        {location.search && (
-          <div>
-            <h1>Søkeresultat for: {new URLSearchParams(location.search).get("query")}</h1>
-            <div className="search-header-line"></div>
-          </div>
-        )}
-
-        {error && <p>{error}</p>}
-
-        <div className="search-results">
-          {results.length > 0 ? (
-            results.map((result, index) => (
-              <div key={index} className="search-result">
-                <h2>{result.title}</h2>
-                <p><strong>Beskrivelse:</strong> {result.description}</p>
-                <p><strong>Sted:</strong> {result.location}</p>
-                <p><strong>Pris per dag:</strong> {result.price}</p>
-                <p><strong>Owner ID:</strong> {result.ownerId}</p>
-                <p><strong>Publisert:</strong> {new Date(result.createdAt.seconds * 1000).toLocaleString()}</p>
-                {result.imageUrl && <img src={result.imageUrl} alt={result.title} />}
-              </div>
-            ))
-          ) : (
-            <p>Ingenting funnet for dette søket.</p>
-          )}
+    <div className="search-page">
+      {location.search && (
+        <div>
+          <h1>Søkeresultat for: {new URLSearchParams(location.search).get("query")}</h1>
+          <div className="search-header-line"></div>
         </div>
+      )}
+
+      {error && <p>{error}</p>}
+
+      <div className="cardGrid"> {/* Apply the cardGrid class here */}
+        {results.length > 0 ? (
+          results.map((rental, index) => (
+            <RentalCard
+              key={index}
+              title={rental.title}
+              description={rental.description}
+              price={rental.price}
+              location={rental.location}
+              imageUrl={rental.imageUrl || ""} // Håndter valgfritt bilde-URL
+              createdAt={rental.createdAt} // Bruk den direkte, som et tidsstempel
+              ownerName={ownerNames[rental.ownerId]
+                ? `${ownerNames[rental.ownerId].name} (${ownerNames[rental.ownerId].phoneNumber})`
+                : "Ukjent eier"
+              }
+            />
+          ))
+        ) : (
+          <p>Ingenting funnet for dette søket.</p>
+        )}
       </div>
-    </>
+    </div>
   );
 };
 
