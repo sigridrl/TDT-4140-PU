@@ -32,11 +32,14 @@ const SearchPage = () => {
           rental.description.toLowerCase().includes(searchTerm)
         );
 
+        // Sorter etter createdAt (nyeste først)
+        filteredRentals.sort((a, b) => b.createdAt - a.createdAt);
+
         setResults(filteredRentals);
 
         // Få unike ownerId-er for å hente eiernes navn og telefonnummer
-        const ownerIds = filteredRentals.map(rental => rental.ownerId);
-        const uniqueOwnerIds = Array.from(new Set(ownerIds));
+        const ownerIds = filteredRentals.map((rental) => rental.ownerId);
+        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Få unike ownerId-er
 
         // Hent eiernavn og telefonnummer for hver unik ownerId
         const ownerData: { [key: string]: { name: string, phoneNumber: string } } = {};
