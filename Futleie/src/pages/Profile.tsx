@@ -109,7 +109,11 @@ const ProfilePage: React.FC = () => {
             {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
-                <Link to={`/listing/${rental.id}`}>
+                <Link
+                  to={`/listing/${rental.id}`}
+                  key={rental.id}
+                  className="card-link"
+                >
                   <RentalCard
                     key={rental.id}
                     title={rental.title}
