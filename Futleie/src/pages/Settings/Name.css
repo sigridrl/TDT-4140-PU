@@ -22,6 +22,15 @@
     text-align: center;
 }
 
+.info-text {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #666;
+    text-align: left;
+    margin-bottom: 5px;
+    width: 100%;
+}
+
 .name-container input {
     font-size: 1rem;
     padding: 10px;
@@ -39,11 +48,23 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-bottom: 70px;
+    margin-bottom: 20px;
     width: 100%;
     transition: background-color 0.3s;
 }
 
 .name-container button:hover {
     background-color: #038db2;
+}
+
+.error-message {
+    color: #f9637c;
+    margin-top: 2px;
+    font-size: 14px;
+}
+
+.success-message {
+    color: #206491;
+    margin-top: 2px;
+    font-size: 14px;
 }
