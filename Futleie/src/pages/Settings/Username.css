@@ -47,11 +47,23 @@
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    margin-bottom: 70px;
+    margin-bottom: 30px;
     width: 100%;
     transition: background-color 0.3s;
 }
 
 .username-container button:hover {
     background-color: #038db2;
+}
+
+.error-message {
+    color: #f9637c;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.success-message {
+    color: #206491;
+    margin-top: 5px;
+    font-size: 14px;
 }
