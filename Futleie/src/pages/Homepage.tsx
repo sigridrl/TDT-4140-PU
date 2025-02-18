@@ -80,19 +80,22 @@ const Homepage = () => {
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  title={rental.title}
-                  description={rental.description}
-                  price={rental.price}
-                  location={rental.location}
-                  imageUrl={rental.imageUrl}
-                  createdAt={rental.createdAt} // Pass timestamp as a number
-                  ownerName={ownerNames[rental.ownerId]
-                    ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                    : "Ukjent eier"
-                  } // Display owner's name and phone number in the desired format
-                />
+                  to={`/listing/${rental.id}`} // Navigate to rental details page
+                  key={rental.id} className="card-link"
+                >
+                  <RentalCard
+                    title={rental.title}
+                    description={rental.description}
+                    price={rental.price}
+                    location={rental.location}
+                    imageUrl={rental.imageUrl}
+                    createdAt={rental.createdAt} // Pass timestamp as a number
+                    ownerName={ownerNames[rental.ownerId]
+                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
+                      : "Ukjent eier"
+                    } // Display owner's name and phone number in the desired format
+                  />
+                </Link>
               ))
             ) : (
               <p>Ingen annonser tilgjengelig.</p>

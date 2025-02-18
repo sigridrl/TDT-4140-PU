@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth"; // For getting the logged-in user
 import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
 import TopBarEffect from "../components/topBar"; // Import TopBar component
+import { Link } from "react-router-dom"; // Import Link for navigation
 import "./Homepage.css";
 import "./profile.css";
 import "./cardGrid.css"; // Import cardGrid.css for styling the grid
@@ -108,19 +109,22 @@ const ProfilePage: React.FC = () => {
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  title={rental.title}
-                  description={rental.description}
-                  price={rental.price}
-                  location={rental.location}
-                  imageUrl={rental.imageUrl}
-                  createdAt={rental.createdAt}
-                  ownerName={ownerNames[rental.ownerId]
-                    ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                    : "Ukjent eier"
-                  } // Display owner name and phone number in the desired format
-                />
+                  to={`/listing/${rental.id}`} 
+                  key={rental.id} className="card-link"
+                >
+                  <RentalCard
+                    title={rental.title}
+                    description={rental.description}
+                    price={rental.price}
+                    location={rental.location}
+                    imageUrl={rental.imageUrl}
+                    createdAt={rental.createdAt}
+                    ownerName={ownerNames[rental.ownerId]
+                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
+                      : "Ukjent eier"
+                    }
+                  />
+                </Link>
               ))
             ) : (
               <p>Du har ingen annonser.</p>
