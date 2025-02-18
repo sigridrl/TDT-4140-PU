@@ -1,62 +1,108 @@
-import AnnonseCard from "./RentalCard";
+import { useEffect, useState } from "react";
+import { collection, getDocs, query, where, doc, getDoc } from "firebase/firestore";
+import { db } from "../services/firebase";
+import RentalCard from "../pages/RentalCard";
+import { Rental } from "../types/rental"; // Importer Rental-typen
+import { useNavigate } from "react-router-dom";
+import { getAuth } from "firebase/auth"; // For å hente innlogget bruker
+import TopBarEffect from "../components/topBar"; // Eller riktig sti
 import "./Homepage.css";
 import "./profile.css";
 import "./cardGrid.css";
 import "../components/topBar.css";
-import TopBarEffect from "../components/topBar"; // Eller riktig sti
-import { useNavigate } from "react-router-dom";
-import { useState } from "react";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const [annonseCards, setAnnonseCards] = useState<JSX.Element[]>([]); // State for annonsekortene
+  const [rentals, setRentals] = useState<Rental[]>([]); // Bruker state for annonser
+  const [users, setUsers] = useState<{ [key: string]: string }>({}); // Bruker state for eiernavn
+  const [loading, setLoading] = useState(true); // For å vise lastestatus
 
-  // Funksjon for å legge til et nytt annonsekort
-  const handleAddAnnonseCard = () => {
-    setAnnonseCards([
-      ...annonseCards,
-      <AnnonseCard key={annonseCards.length} />,
-    ]);
-  };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const auth = getAuth();
+        const user = auth.currentUser; // Hent den innloggede brukeren
+        if (user) {
+          // Spørring for å hente annonser som tilhører den innloggede brukeren
+          const q = query(
+            collection(db, "rentals"),
+            where("ownerId", "==", user.uid) // Filtrer etter brukerens ID
+          );
+          const querySnapshot = await getDocs(q);
+          const rentalsData: Rental[] = querySnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+          })) as Rental[];
 
-  // Funksjon for å fjerne det siste annonsekortet
-  const handleRemoveAnnonseCard = () => {
-    setAnnonseCards(annonseCards.slice(0, -1));
-  };
+          // Sorter etter createdAt, nyeste først
+          rentalsData.sort((a, b) => b.createdAt - a.createdAt);
 
-  // Funksjon for å håndtere "Rediger bio" klikk
-  const handleEditBioClicked = () => {
-    navigate("/bio");
-  };
+          setRentals(rentalsData);
+
+          // Hent eierens navn for hver annonse
+          const ownerIds = rentalsData.map((rental) => rental.ownerId);
+          const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Unike ownerId-er
+
+          // Hent brukerens navn (fornavn og etternavn) fra Firestore
+          const usersData: { [key: string]: string } = {};
+          for (const ownerId of uniqueOwnerIds) {
+            const userRef = doc(db, "users", ownerId);
+            const userDoc = await getDoc(userRef);
+            if (userDoc.exists()) {
+              const userData = userDoc.data();
+              usersData[ownerId] = `${userData.firstName} ${userData.lastName}`;
+            }
+          }
+
+          setUsers(usersData); // Sett inn brukerens navn i state
+        }
+      } catch (error) {
+        console.error("Feil ved henting av data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
     <div className="ProfilePage">
       <TopBarEffect>
-        <div className=" topBarProfile">
-          <h1 className="info">Velkommen til profilen din!</h1>{" "}
-          {/* Dette blir vist i top baren */}
+        <div className="topBarProfile">
+          <h1 className="info">Velkommen til profilen din!</h1>
           <div className="h2-container">
-            <h2 className="bio">
-              {" "}
-              Her skal din bio være, men nå er det hardkodet inn! Lorem, ipsum
-              dolor sit amet consectetur adipisicing elit. Ad dolore labore vero
-              veritatis repellendus ullam provident, inventore fuga quia
-              architecto alias laborum doloremque magni soluta? Commodi placeat
-              dicta expedita atque?
-            </h2>
-            <button onClick={handleEditBioClicked}>Rediger bio</button>
+            <h2 className="bio">Her er din bio</h2>
+            <button onClick={() => navigate("/settings")}>Rediger bio</button>
           </div>
         </div>
       </TopBarEffect>
-      {/* Knappene for å legge til eller fjerne annonsekort */}
-      <div>
-        <button onClick={handleAddAnnonseCard}>Legg til annonse</button>
-        <button onClick={handleRemoveAnnonseCard}>Fjern siste annonse</button>
-      </div>
 
-      <div className="cardGrid">
-        {/* Dynamisk visning av annonsekortene */}
-        {annonseCards}
-      </div>
+      <section className="recent-listings">
+        <h2>Mine annonser</h2>
+        {loading ? (
+          <p>Laster inn annonser...</p>
+        ) : (
+          <div className="listings-grid">
+            {rentals.length > 0 ? (
+              rentals.map((rental) => (
+                <RentalCard
+                  key={rental.id}
+                  title={rental.title}
+                  description={rental.description}
+                  price={rental.price}
+                  location={rental.location}
+                  imageUrl={rental.imageUrl}
+                  createdAt={rental.createdAt}
+                  ownerName={users[rental.ownerId] || "Ukjent eier"} // Bruker ownerName i stedet for ownerId
+                />
+              ))
+            ) : (
+              <p>Du har ingen annonser.</p>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

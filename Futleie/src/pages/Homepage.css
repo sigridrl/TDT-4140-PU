@@ -1,235 +1,234 @@
 /* Full-page container */
 .homepage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100vw; /* ✅ Full screen width */
-    min-height: 100vh; /* ✅ Full screen height */
-    background: linear-gradient(to bottom right, #45aab4, #038db2);
-    color: white;
-    font-family: 'Inter', sans-serif;
-    padding-top: 70px; /* ✅ Space for navbar */
-    box-sizing: border-box;
-    overflow-x: hidden; /* ✅ Prevent horizontal scrolling */
-  }
-  
-  /* Hero Section */
-  .hero {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    width: 100vw; /* ✅ Ensure it takes the full width */
-    min-height: 85vh; /* ✅ Ensure it fills most of the screen */
-    padding: 20px;
-    box-sizing: border-box;
-  }
-  
-  .hero-content {
-    max-width: 800px;
-    width: 100%;
-  }
-  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw; /* ✅ Full screen width */
+  min-height: 100vh; /* ✅ Full screen height */
+  background: linear-gradient(to bottom right, #45aab4, #038db2);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  padding-top: 10px; /* ✅ Space for navbar */
+  box-sizing: border-box;
+  overflow-x: hidden; /* ✅ Prevent horizontal scrolling */
+}
+
+/* Hero Section */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100vw; /* ✅ Ensure it takes the full width */
+  min-height: 85vh; /* ✅ Ensure it fills most of the screen */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.hero-content {
+  max-width: 800px;
+  width: 100%;
+}
+
+.hero h1 {
+  font-size: 4rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+  word-break: break-word; /* ✅ Prevents overflow on long words */
+}
+
+.hero p {
+  font-size: 1.5rem;
+  opacity: 0.9;
+  margin-bottom: 20px;
+}
+
+.cta-btn {
+  display: inline-block;
+  background: white;
+  color: #007bff;
+  padding: 14px 28px;
+  border-radius: 30px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.cta-btn:hover {
+  background: #f0f0f0;
+}
+
+/* Categories Section */
+.categories {
+  text-align: center;
+  width: 90%;
+  max-width: 1400px; /* ✅ Make it more flexible for wider screens */
+  margin-bottom: 40px;
+  padding: 20px;
+}
+
+.categories h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.category-list {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.category {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 14px 20px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.category:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* Recent Listings */
+.recent-listings {
+  text-align: center;
+  width: 90%;
+  max-width: 1400px; /* ✅ Adjust width dynamically */
+  padding: 20px;
+}
+
+.recent-listings h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.listings-grid {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.listing-card {
+  width: 280px; /* ✅ Make listings bigger */
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  color: black;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: 0.3s;
+}
+
+.listing-card:hover {
+  transform: translateY(-5px);
+}
+
+.listing-card img {
+  width: 100%;
+  height: 200px; /* ✅ Make listing images bigger */
+  object-fit: cover;
+  border-bottom: 2px solid #007bff;
+}
+
+.listing-card p {
+  padding: 15px;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* Fully Responsive Tweaks */
+@media (max-width: 1024px) {
   .hero h1 {
-    font-size: 4rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-    word-break: break-word; /* ✅ Prevents overflow on long words */
+    font-size: 3.5rem;
   }
-  
+
   .hero p {
-    font-size: 1.5rem;
-    opacity: 0.9;
-    margin-bottom: 20px;
+    font-size: 1.3rem;
   }
-  
+
   .cta-btn {
-    display: inline-block;
-    background: white;
-    color: #007bff;
-    padding: 14px 28px;
-    border-radius: 30px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    text-decoration: none;
-    transition: 0.3s;
+    font-size: 1.3rem;
+    padding: 12px 24px;
   }
-  
-  .cta-btn:hover {
-    background: #f0f0f0;
-  }
-  
-  /* Categories Section */
-  .categories {
-    text-align: center;
-    width: 90%;
-    max-width: 1400px; /* ✅ Make it more flexible for wider screens */
-    margin-bottom: 40px;
-    padding: 20px;
-  }
-  
-  .categories h2 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-  }
-  
-  .category-list {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  
+
   .category {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 14px 20px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: 0.3s;
+    font-size: 1rem;
   }
-  
-  .category:hover {
-    background: rgba(255, 255, 255, 0.4);
-  }
-  
-  /* Recent Listings */
-  .recent-listings {
-    text-align: center;
-    width: 90%;
-    max-width: 1400px; /* ✅ Adjust width dynamically */
-    padding: 20px;
-  }
-  
-  .recent-listings h2 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-  }
-  
-  .listings-grid {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-  
+
   .listing-card {
-    width: 280px; /* ✅ Make listings bigger */
-    border-radius: 12px;
-    overflow: hidden;
-    background: white;
-    color: black;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    transition: 0.3s;
+    width: 240px;
   }
-  
-  .listing-card:hover {
-    transform: translateY(-5px);
-  }
-  
+
   .listing-card img {
-    width: 100%;
-    height: 200px; /* ✅ Make listing images bigger */
-    object-fit: cover;
-    border-bottom: 2px solid #007bff;
+    height: 180px;
   }
-  
-  .listing-card p {
-    padding: 15px;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: 80vh; /* ✅ Adjust height for tablets */
+  }
+
+  .hero h1 {
+    font-size: 3rem;
+  }
+
+  .hero p {
+    font-size: 1.2rem;
+  }
+
+  .cta-btn {
+    font-size: 1.2rem;
+    padding: 12px 24px;
+  }
+
+  .category {
+    font-size: 1rem;
+    padding: 10px 16px;
+  }
+
+  .listing-card {
+    width: 220px;
+  }
+
+  .listing-card img {
+    height: 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    min-height: 75vh;
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .hero p {
     font-size: 1.1rem;
-    text-align: center;
   }
-  
-  /* Fully Responsive Tweaks */
-  @media (max-width: 1024px) {
-    .hero h1 {
-      font-size: 3.5rem;
-    }
-  
-    .hero p {
-      font-size: 1.3rem;
-    }
-  
-    .cta-btn {
-      font-size: 1.3rem;
-      padding: 12px 24px;
-    }
-  
-    .category {
-      font-size: 1rem;
-    }
-  
-    .listing-card {
-      width: 240px;
-    }
-  
-    .listing-card img {
-      height: 180px;
-    }
+
+  .cta-btn {
+    font-size: 1.1rem;
+    padding: 10px 20px;
   }
-  
-  @media (max-width: 768px) {
-    .hero {
-      min-height: 80vh; /* ✅ Adjust height for tablets */
-    }
-  
-    .hero h1 {
-      font-size: 3rem;
-    }
-  
-    .hero p {
-      font-size: 1.2rem;
-    }
-  
-    .cta-btn {
-      font-size: 1.2rem;
-      padding: 12px 24px;
-    }
-  
-    .category {
-      font-size: 1rem;
-      padding: 10px 16px;
-    }
-  
-    .listing-card {
-      width: 220px;
-    }
-  
-    .listing-card img {
-      height: 160px;
-    }
+
+  .category {
+    font-size: 0.9rem;
+    padding: 8px 14px;
   }
-  
-  @media (max-width: 480px) {
-    .hero {
-      min-height: 75vh;
-    }
-  
-    .hero h1 {
-      font-size: 2.5rem;
-    }
-  
-    .hero p {
-      font-size: 1.1rem;
-    }
-  
-    .cta-btn {
-      font-size: 1.1rem;
-      padding: 10px 20px;
-    }
-  
-    .category {
-      font-size: 0.9rem;
-      padding: 8px 14px;
-    }
-  
-    .listing-card {
-      width: 180px;
-    }
-  
-    .listing-card img {
-      height: 140px;
-    }
+
+  .listing-card {
+    width: 180px;
   }
-  
+
+  .listing-card img {
+    height: 140px;
+  }
+}
