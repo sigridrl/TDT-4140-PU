@@ -8,25 +8,24 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "../services/firebase";
-import RentalCard from "../pages/RentalCard";
-import { Rental } from "../types/rental"; // Importer Rental-typen
-import { Link, useNavigate } from "react-router-dom";
-import { getAuth } from "firebase/auth"; // For å hente innlogget bruker
-import { useAuthState } from "react-firebase-hooks/auth"; // Hook for user auth state
-import TopBarEffect from "../components/topBar"; // Eller riktig sti
+import RentalCard from "../pages/RentalCard"; // Import RentalCard component
+import { Rental } from "../types/rental"; // Import the Rental type
+import { useNavigate } from "react-router-dom";
+import { getAuth } from "firebase/auth"; // For getting the logged-in user
+import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
+import TopBarEffect from "../components/topBar"; // Import TopBar component
+import { Link } from "react-router-dom"; // Import Link for navigation
 import "./Homepage.css";
 import "./profile.css";
-import "./cardGrid.css"; // Importer cardGrid.css for styling av griden
+import "./cardGrid.css"; // Import cardGrid.css for styling the grid
 import "../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(getAuth()); // Use the auth hook correctly to get user
+  const [user] = useAuthState(getAuth());  // Use the auth hook to get user
   const [bio, setBio] = useState<string>(""); // User's own bio
   const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
-  const [users, setUsers] = useState<{
-    [key: string]: { name: string; bio: string };
-  }>({}); // Object to store user info (name, bio) for each rental owner
-  const [loading, setLoading] = useState(true); // For loading state
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({}); // Object to store owner info
+  const [loading, setLoading] = useState(true); // Loading state
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,11 +56,11 @@ const ProfilePage: React.FC = () => {
           setBio(userData.bio || "Ingen bio tilgjengelig");
         }
 
-        // Fetch names and bios for rental owners
-        const ownerIds = rentalsData.map((rental) => rental.ownerId);
+        // Fetch names and phone numbers for rental owners
+        const ownerIds = rentalsData.map(rental => rental.ownerId);
         const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
 
-        const usersData: { [key: string]: { name: string; bio: string } } = {};
+        const usersData: { [key: string]: { name: string; phoneNumber: string } } = {};
 
         for (const ownerId of uniqueOwnerIds) {
           const userRef = doc(db, "users", ownerId);
@@ -70,12 +69,12 @@ const ProfilePage: React.FC = () => {
             const userData = userDoc.data();
             usersData[ownerId] = {
               name: `${userData.firstName} ${userData.lastName}`, // Combining first and last names
-              bio: userData.bio || "Ingen bio tilgjengelig", // Default bio if not present
+              phoneNumber: userData.phoneNumber || "Ukjent nummer", // Default phone number if not present
             };
           }
         }
 
-        setUsers(usersData); // Update state with all user info
+        setOwnerNames(usersData); // Update state with all owner info
       } catch (error) {
         console.error("Feil ved henting av data:", error);
       } finally {
@@ -110,19 +109,20 @@ const ProfilePage: React.FC = () => {
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  className="card-link"
+                  to={`/listing/${rental.id}`} 
+                  key={rental.id} className="card-link"
                 >
                   <RentalCard
-                    key={rental.id}
                     title={rental.title}
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
                     imageUrl={rental.imageUrl}
                     createdAt={rental.createdAt}
-                    ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Access ownerName from the users state
+                    ownerName={ownerNames[rental.ownerId]
+                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
+                      : "Ukjent eier"
+                    }
                   />
                 </Link>
               ))

@@ -1,62 +1,64 @@
 import { useEffect, useState } from "react";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "../services/firebase";
-import RentalCard from "../pages/RentalCard";
-import { Rental } from "../types/rental"; // Importer Rental-typen
+import RentalCard from "../pages/RentalCard"; // Import RentalCard component
+import { Rental } from "../types/rental"; // Import the Rental type
 import "./Homepage.css";
 import "./cardGrid.css";
 import { Link } from "react-router-dom";
 
 const Homepage = () => {
-  const [rentals, setRentals] = useState<Rental[]>([]); // State for annonser
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: string }>({}); // State for eiernavn
-  const [loading, setLoading] = useState(true); // Lastestatus
+  const [rentals, setRentals] = useState<Rental[]>([]); // State for rentals
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({}); // State for owner info (name + phone number)
+  const [loading, setLoading] = useState(true); // Loading state
 
   useEffect(() => {
     const fetchRentals = async () => {
       try {
+        // Get all rentals from Firestore
         const querySnapshot = await getDocs(collection(db, "rentals"));
         const rentalsData: Rental[] = querySnapshot.docs.map((doc) => {
           const rentalData = doc.data();
 
-          // Sørg for at alle nødvendige felter finnes før du lager et Rental-objekt
+          // Ensure all required fields are present before creating a Rental object
           const rental: Rental = {
             id: doc.id,
-            title: rentalData.title || "", // Fallback dersom feltene mangler
+            title: rentalData.title || "",
             description: rentalData.description || "",
-            price: rentalData.price || 0, // Du kan bruke en standardverdi her hvis nødvendig
+            price: rentalData.price || 0,
             location: rentalData.location || "",
-            imageUrl: rentalData.imageUrl || "", // Hvis du har bilde-URL
-            createdAt: rentalData.createdAt || 0, // Lager som tidsstempel (sekunder eller millisekunder)
-            ownerId: rentalData.ownerId || "", // Sørg for at ownerId er definert
+            imageUrl: rentalData.imageUrl || "",
+            createdAt: rentalData.createdAt || 0,
+            ownerId: rentalData.ownerId || "",
           };
 
           return rental;
         });
 
-        // Sorter etter createdAt, nyeste først
+        // Sort rentals by creation date (newest first)
         rentalsData.sort((a, b) => b.createdAt - a.createdAt);
 
         setRentals(rentalsData);
 
-        // Hent ownerNames for hver annonse
+        // Get unique owner IDs from rentals
         const ownerIds = rentalsData.map((rental) => rental.ownerId);
-        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Få unike ownerId-er
+        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
 
-        // Hent navn for hver eier
-        const ownerNamesData: { [key: string]: string } = {};
+        // Fetch names and phone numbers for each owner
+        const ownerNamesData: { [key: string]: { name: string; phoneNumber: string } } = {};
         for (const ownerId of uniqueOwnerIds) {
           const userRef = doc(db, "users", ownerId);
           const userDoc = await getDoc(userRef);
           if (userDoc.exists()) {
             const userData = userDoc.data();
-            ownerNamesData[
-              ownerId
-            ] = `${userData.firstName} ${userData.lastName}`;
+            ownerNamesData[ownerId] = {
+              name: `${userData.firstName} ${userData.lastName}`,
+              phoneNumber: userData.phoneNumber || "Ukjent nummer", // Default if phone number is not available
+            };
           }
         }
 
-        setOwnerNames(ownerNamesData); // Lagre eierens navn
+        setOwnerNames(ownerNamesData); // Store owner info
       } catch (error) {
         console.error("Feil ved henting av annonser:", error);
       } finally {
@@ -65,7 +67,7 @@ const Homepage = () => {
     };
 
     fetchRentals();
-  }, []);
+  }, []); // Empty dependency array means this runs only once when the component mounts
 
   return (
     <div className="homepage">
@@ -78,19 +80,20 @@ const Homepage = () => {
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  className="card-link"
+                  to={`/listing/${rental.id}`} // Navigate to rental details page
+                  key={rental.id} className="card-link"
                 >
                   <RentalCard
-                    key={rental.id}
                     title={rental.title}
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
                     imageUrl={rental.imageUrl}
-                    createdAt={rental.createdAt} // Sender tidsstempel som number
-                    ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                    createdAt={rental.createdAt} // Pass timestamp as a number
+                    ownerName={ownerNames[rental.ownerId]
+                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
+                      : "Ukjent eier"
+                    } // Display owner's name and phone number in the desired format
                   />
                 </Link>
               ))
