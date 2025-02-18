@@ -9,12 +9,12 @@
 /* Title styling */
 .address-title {
     font-size: 1.4rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-        margin-bottom: 1rem;
-        margin-top: 20px;
-        color: #333;
-        text-align: center;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    margin-bottom: 1rem;
+    margin-top: 20px;
+    color: #333;
+    text-align: center;
 }
 
 /* Grouping inputs in rows */
@@ -55,4 +55,25 @@
 .address-container input::placeholder {
     font-size: 1rem;
     color: #888;
+}
+.address-container button:hover {
+    background-color: #038db2;
+}
+
+/* Placeholder text styling */
+.address-container input::placeholder {
+    font-size: 1rem;
+    color: #888;
+}
+
+.error-message {
+    color: #f9637c;
+    margin-top: 2px;
+    font-size: 14px;
+}
+
+.success-message {
+    color: #206491;
+    margin-top: 2px;
+    font-size: 14px;
 }
