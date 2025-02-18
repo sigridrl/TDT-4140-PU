@@ -9,16 +9,42 @@
     margin-bottom: 8px;
 }
 
+/* Tittelen */
+.title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    margin-bottom: 1rem;
+    margin-top: 20px;
+    /* Fjern eventuell margin øverst */
+    color: #333;
+    text-align: center;
+}
+
 .delete-container button {
     padding: 10px;
-    background-color: #d9534f;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s;
+        background-color: #45aab4;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        width: 100%;
+        transition: background-color 0.3s;
 }
 
 .delete-container button:hover {
     background-color: #c9302c;
+}
+
+.error-message {
+    color: #f9637c;
+    margin-top: 2px;
+    font-size: 14px;
+}
+
+.success-message {
+    color: #206491;
+    margin-top: 2px;
+    font-size: 14px;
 }
