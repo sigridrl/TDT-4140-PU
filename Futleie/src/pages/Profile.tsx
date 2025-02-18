@@ -11,7 +11,9 @@ import "./profile.css";
 import "./cardGrid.css"; // Importer cardGrid.css for styling av griden
 import "../components/topBar.css";
 
-const ProfilePage = () => {
+const ProfilePage: React.FC = () => {
+  const [user] = useAuthState(auth);
+  const [bio, setBio] = useState<string>("");
   const navigate = useNavigate();
   const [rentals, setRentals] = useState<Rental[]>([]); // Bruker state for annonser
   const [users, setUsers] = useState<{ [key: string]: { name: string; bio: string } }>({}); // Bruker state for eiernavn og bio
