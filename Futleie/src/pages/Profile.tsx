@@ -5,6 +5,7 @@ import RentalCard from "../pages/RentalCard";
 import { Rental } from "../types/rental"; // Importer Rental-typen
 import { useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth"; // For å hente innlogget bruker
+import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
 import TopBarEffect from "../components/topBar"; // Eller riktig sti
 import "./Homepage.css";
 import "./profile.css";
@@ -12,55 +13,60 @@ import "./cardGrid.css"; // Importer cardGrid.css for styling av griden
 import "../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(auth);
-  const [bio, setBio] = useState<string>("");
+  const [user] = useAuthState(getAuth());  // Use the auth hook correctly to get user
+  const [bio, setBio] = useState<string>(""); // User's own bio
+  const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
+  const [users, setUsers] = useState<{ [key: string]: { name: string; bio: string } }>({}); // Object to store user info (name, bio) for each rental owner
+  const [loading, setLoading] = useState(true); // For loading state
   const navigate = useNavigate();
-  const [rentals, setRentals] = useState<Rental[]>([]); // Bruker state for annonser
-  const [users, setUsers] = useState<{ [key: string]: { name: string; bio: string } }>({}); // Bruker state for eiernavn og bio
-  const [loading, setLoading] = useState(true); // For å vise lastestatus
 
   useEffect(() => {
     const fetchData = async () => {
+      if (!user) return; // Exit if user is not logged in
+
       try {
-        const auth = getAuth();
-        const user = auth.currentUser; // Hent den innloggede brukeren
-        if (user) {
-          // Spørring for å hente annonser som tilhører den innloggede brukeren
-          const q = query(
-            collection(db, "rentals"),
-            where("ownerId", "==", user.uid) // Filtrer etter brukerens ID
-          );
-          const querySnapshot = await getDocs(q);
-          const rentalsData: Rental[] = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-          })) as Rental[];
+        // Get rentals for the logged-in user
+        const q = query(
+          collection(db, "rentals"),
+          where("ownerId", "==", user.uid) // Filter by the current user's ID
+        );
+        const querySnapshot = await getDocs(q);
+        const rentalsData: Rental[] = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Rental[];
 
-          // Sorter etter createdAt, nyeste først
-          rentalsData.sort((a, b) => b.createdAt - a.createdAt);
+        // Sort rentals by createdAt (newest first)
+        rentalsData.sort((a, b) => b.createdAt - a.createdAt);
+        setRentals(rentalsData);
 
-          setRentals(rentalsData);
-
-          // Hent eierens navn og bio for hver annonse
-          const ownerIds = rentalsData.map((rental) => rental.ownerId);
-          const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Unike ownerId-er
-
-          // Hent brukerens navn og bio fra Firestore
-          const usersData: { [key: string]: { name: string; bio: string } } = {};
-          for (const ownerId of uniqueOwnerIds) {
-            const userRef = doc(db, "users", ownerId);
-            const userDoc = await getDoc(userRef);
-            if (userDoc.exists()) {
-              const userData = userDoc.data();
-              usersData[ownerId] = {
-                name: `${userData.firstName} ${userData.lastName}`,
-                bio: userData.bio || "Ingen bio tilgjengelig", // Sett en standardtekst om bio ikke finnes
-              };
-            }
-          }
-
-          setUsers(usersData); // Sett inn brukerens navn og bio i state
+        // Fetch user's own bio and name
+        const userRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userRef);
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          setBio(userData.bio || "Ingen bio tilgjengelig");
         }
+
+        // Fetch names and bios for rental owners
+        const ownerIds = rentalsData.map(rental => rental.ownerId);
+        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
+
+        const usersData: { [key: string]: { name: string; bio: string } } = {};
+
+        for (const ownerId of uniqueOwnerIds) {
+          const userRef = doc(db, "users", ownerId);
+          const userDoc = await getDoc(userRef);
+          if (userDoc.exists()) {
+            const userData = userDoc.data();
+            usersData[ownerId] = {
+              name: `${userData.firstName} ${userData.lastName}`, // Combining first and last names
+              bio: userData.bio || "Ingen bio tilgjengelig", // Default bio if not present
+            };
+          }
+        }
+
+        setUsers(usersData); // Update state with all user info
       } catch (error) {
         console.error("Feil ved henting av data:", error);
       } finally {
@@ -69,7 +75,7 @@ const ProfilePage: React.FC = () => {
     };
 
     fetchData();
-  }, []);
+  }, [user]); // Depend on 'user', the effect will rerun when the user changes
 
   return (
     <div className="ProfilePage">
@@ -77,8 +83,8 @@ const ProfilePage: React.FC = () => {
         <div className="topBarProfile">
           <h1 className="info">Velkommen til profilen din!</h1>
           <div className="h2-container">
-            {/* Vis brukerens bio */}
-            <h2 className="bio">{users[getAuth().currentUser?.uid || ""]?.bio || "Her er din bio"}</h2>
+            {/* Display the user's bio */}
+            <h2 className="bio">{bio}</h2>
             <button onClick={() => navigate("/settings")}>Rediger bio</button>
           </div>
         </div>
@@ -89,7 +95,7 @@ const ProfilePage: React.FC = () => {
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
-          <div className="cardGrid"> {/* Bruker cardGrid.css her */}
+          <div className="cardGrid"> {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <RentalCard
@@ -100,7 +106,7 @@ const ProfilePage: React.FC = () => {
                   location={rental.location}
                   imageUrl={rental.imageUrl}
                   createdAt={rental.createdAt}
-                  ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Bruker ownerName i stedet for ownerId
+                  ownerName={users[rental.ownerId]?.name || "Ukjent eier"} // Access ownerName from the users state
                 />
               ))
             ) : (
