@@ -1,0 +1,61 @@
+/* Login Page Styling */
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(to bottom right, #45aab4, #038db2);
+    padding-top: 1px; /* ✅ Reduced top padding */
+  }
+  
+  .login-box {
+    background: white;
+    padding: 40px; /* ✅ Increased padding for a bigger box */
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    max-width: 600px; /* ✅ Increased max-width */
+    text-align: center;
+  }
+  
+  .login-box h1 {
+    font-size: 2.5rem; /* ✅ Increased font size */
+    font-weight: bold;
+    color: #036b86;
+    margin-bottom: 20px;
+  }
+  
+  .login-box p {
+    font-size: 1.4rem; /* ✅ Increased font size */
+    color: #555;
+    margin-bottom: 30px;
+  }
+  
+  .login-button, .logout-button {
+    background: #007bff;
+    color: white;
+    font-size: 1.3rem; /* ✅ Increased font size */
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .login-button:hover, .logout-button:hover {
+    background: #0056b3;
+  }
+  
+  .user-info {
+    font-size: 1.4rem; /* ✅ Increased font size */
+  }
+  
+  .profile-image {
+    width: 80px; /* ✅ Increased size */
+    height: 80px;
+    border-radius: 50%;
+    margin: 20px auto;
+  }
+  
