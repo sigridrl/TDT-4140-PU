@@ -82,7 +82,7 @@ const EditRental = () => {
   return (
     <div className="add-rental">
       <form onSubmit={handleSubmit}>
-        <h2>Edit Listing</h2>
+        <h2>Rediger annonse</h2>
         <input
           type="text"
           placeholder="Title"
@@ -119,10 +119,10 @@ const EditRental = () => {
         />
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
-          {loading ? "Updating..." : "Update Rental"}
+          {loading ? "Updating..." : "Oppdater annonse"}
         </button>
         <button type="button" onClick={handleDelete} disabled={loading} className="delete-btn">
-          {loading ? "Deleting..." : "Delete Rental"}
+          {loading ? "Deleting..." : "Slett annonse"}
         </button>
       </form>
     </div>
