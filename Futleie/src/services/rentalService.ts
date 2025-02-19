@@ -1,5 +1,5 @@
 import { db } from "./firebase";
-import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, getDoc, deleteDoc } from "firebase/firestore";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { Rental } from "../types/rental";
 
@@ -42,3 +42,13 @@ export const getRental = async (id: string): Promise<Rental | null> => {
   }
 };
 
+export const deleteRental = async (id: string) => {
+  try {
+    const rentalRef = doc(db, "rentals", id);
+    await deleteDoc(rentalRef);
+    console.log("Rental deleted successfully!");
+  } catch (error) {
+    console.error("Error deleting rental:", error);
+    throw error;
+  }
+};

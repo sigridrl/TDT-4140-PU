@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getRental, updateRental } from "../services/rentalService";
+import { getRental, updateRental, deleteRental } from "../services/rentalService";
 import { auth } from "../services/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import "./AddRental.css";
@@ -63,6 +63,22 @@ const EditRental = () => {
     setLoading(false);
   };
 
+  const handleDelete = async () => {
+    if (!user) return alert("You must be logged in to delete a rental!");
+    if (!id) return alert("Rental ID is missing.");
+    const confirmDelete = window.confirm("Are you sure you want to delete this rental?");
+    if (!confirmDelete) return;
+
+    setLoading(true);
+    try {
+      await deleteRental(id);
+      navigate("/");
+    } catch (error) {
+      alert("Failed to delete rental");
+    }
+    setLoading(false);
+  };
+
   return (
     <div className="add-rental">
       <form onSubmit={handleSubmit}>
@@ -104,6 +120,9 @@ const EditRental = () => {
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
           {loading ? "Updating..." : "Update Rental"}
+        </button>
+        <button type="button" onClick={handleDelete} disabled={loading} className="delete-btn">
+          {loading ? "Deleting..." : "Delete Rental"}
         </button>
       </form>
     </div>
