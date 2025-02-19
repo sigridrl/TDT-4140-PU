@@ -2,7 +2,7 @@
     display: grid;
     grid-template-columns:repeat(3, 1fr);
     gap: 1rem;
-    width: 50%;
+    width: 90%;
     margin: 0 auto;
     
 }
