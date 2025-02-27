@@ -58,9 +58,9 @@ const Navbar = () => {
           <Link to="/create" className="create-btn">
             <Plus size={16} /> Lei ut
           </Link>
-          <button className="icon-btn">
+          <Link to= "/chat"className="icon-btn">
             <MessageCircle size={24} />
-          </button>
+          </Link>
           <Link to="/settings" className="icon-btn">
             <Settings size={24} />
           </Link>
