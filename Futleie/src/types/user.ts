@@ -10,5 +10,5 @@ export interface User {
     phoneNumber: string;
     createdAt: Date;
     bio: string;
+    isAdmin: boolean;
   }
-  
