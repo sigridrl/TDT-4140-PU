@@ -1,5 +1,5 @@
 export type Conversation = {
-    id: string;
+    conversationId: string;
     participants: string[];
     lastMessage?: string;
     lastMessageTimestamp?: Date;

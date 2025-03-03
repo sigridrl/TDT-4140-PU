@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from "react";
+import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, DocumentData, getDoc, doc } from "firebase/firestore";
+import { db } from "../../services/firebase";
+import { Conversation } from "../../types/conversation";
+import { Message } from "../../types/message";
+import './chat.css';
+
+interface ChatViewProps {
+    conversation: Conversation | null;
+    userId: string;
+}
+
+const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [newMessage, setNewMessage] = useState("");
+    const [participantNames, setParticipantNames] = useState<{ [key: string]: string }>({});
+
+    useEffect(() => {
+        if (!conversation) return;
+
+        // Hent meldinger
+        const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
+        const q = query(messagesRef, orderBy("timestamp", "asc"));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const fetchedMessages: Message[] = snapshot.docs.map((doc) => {
+                const data = doc.data();
+                return {
+                    messageId: doc.id,
+                    ...data,
+                    timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date()  // håndterer serverTimestamp()
+                };
+            });
+            setMessages(fetchedMessages);
+        });
+
+        // Hent navn for alle deltagere (unntatt deg selv)
+        const fetchParticipantNames = async () => {
+            const names: { [key: string]: string } = {};
+            const participants = conversation.participants.filter(id => id !== userId);
+
+            for (const participantId of participants) {
+                const userDoc = await getDoc(doc(db, "users", participantId));
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    names[participantId] = userData.firstName + " " + userData.lastName;  // Tilpass dette til hvordan navnene lagres
+                } else {
+                    names[participantId] = "Ukjent bruker";
+                }
+            }
+            setParticipantNames(names);
+        };
+
+        fetchParticipantNames();
+
+        return () => unsubscribe();
+    }, [conversation, userId]);
+
+    const handleSend = async () => {
+        if (newMessage.trim() === "" || !conversation) return;
+
+        const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
+        await addDoc(messagesRef, {
+            sender: userId,
+            content: newMessage,
+            timestamp: serverTimestamp(),
+        });
+
+        setNewMessage("");
+    };
+
+    if (!conversation) {
+        return <div className="chat-content">Velg en samtale for å starte chatting.</div>;
+    }
+
+    return (
+        <div className="chat-content">
+            <div className="chat-messages">
+                {messages.map((msg) => {
+                    const isSender = msg.sender === userId;
+                    const senderName = isSender ? "Deg" : participantNames[msg.sender] || msg.sender;
+
+                    return (
+                        <div key={msg.messageId} className={`chat-message ${isSender ? 'sender' : 'receiver'}`}>
+                            <p className="chat-message-sender">{senderName}</p>
+                            <p className="chat-message-text">{msg.content}</p>
+                            <p className="chat-message-time">
+                                {msg.timestamp ? new Date(msg.timestamp).toLocaleString() : "Sender..."}
+                            </p>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <div className="chat-input-container">
+                <input
+                    type="text"
+                    className="chat-input"
+                    placeholder="Skriv en melding..."
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                />
+                <button className="chat-send-button" onClick={handleSend}>
+                    ➤
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default ChatView;
