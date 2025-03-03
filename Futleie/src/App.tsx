@@ -45,6 +45,7 @@ const App = () => {
               phoneNumber: "",
               createdAt: new Date(),
               bio: "",
+              isAdmin: false,
             };
 
             await setDoc(userRef, newUser); // Opprett brukeren i databasen
