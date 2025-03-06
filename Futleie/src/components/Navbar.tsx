@@ -46,7 +46,7 @@ const Navbar = () => {
         className="search-bar"
       />
       <button
-        className="icon-btn"
+        className="search-btn"
         onClick={handleSearch}
         disabled={!searchTerm.trim()}
       >
@@ -76,7 +76,6 @@ const Navbar = () => {
                 className="profile-pic"
               />
             </Link>
-            <span>{user.displayName || "User"}</span>
             <button onClick={logOut} className="logout-btn">
               Logg ut
             </button>

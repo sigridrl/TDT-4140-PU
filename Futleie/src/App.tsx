@@ -8,7 +8,7 @@ import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 import FirstLogin from "./pages/FirstLogin";
-import ProfilePage from "./pages/Profile";
+import ProfilePage from "./pages/Profile/Profile";
 import SettingsPage from "./pages/Settings/SettingsPage";
 import RentalPage from "./pages/RentalPage";
 import EditRental from "./pages/EditRental"; 
