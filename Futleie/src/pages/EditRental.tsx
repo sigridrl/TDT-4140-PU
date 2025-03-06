@@ -12,6 +12,7 @@ const EditRental = () => {
   const [price, setPrice] = useState(0);
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ const EditRental = () => {
         setPrice(data.price);
         setLocation(data.location);
         setImageUrl(data.imageUrl || "");
+        setTags(data.tags ?? []); 
       }
     };
     fetchRental();
@@ -46,6 +48,7 @@ const EditRental = () => {
       price,
       location,
       imageUrl,
+      tags, 
       ownerId: user.uid,
     };
 
@@ -117,6 +120,13 @@ const EditRental = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
+        <input
+          type="text"
+          placeholder="Tags (kommaseparert)"
+          value={tags.join(", ")}
+          onChange={(e) => setTags(e.target.value.split(",").map(tag => tag.trim()))} 
+        />
+  
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
           {loading ? "Updating..." : "Oppdater annonse"}
