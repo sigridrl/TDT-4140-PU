@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, DocumentData, getDoc, doc } from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../services/firebase";
 import { Conversation } from "../../types/conversation";
 import { Message } from "../../types/message";
@@ -18,7 +18,6 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
     useEffect(() => {
         if (!conversation) return;
 
-        // Hent meldinger
         const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
         const q = query(messagesRef, orderBy("timestamp", "asc"));
 
@@ -27,14 +26,14 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
                 const data = doc.data();
                 return {
                     messageId: doc.id,
-                    ...data,
-                    timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date()  // håndterer serverTimestamp()
+                    sender: data.sender || "Ukjent",
+                    content: data.content || "",
+                    timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(),
                 };
             });
             setMessages(fetchedMessages);
         });
 
-        // Hent navn for alle deltagere (unntatt deg selv)
         const fetchParticipantNames = async () => {
             const names: { [key: string]: string } = {};
             const participants = conversation.participants.filter(id => id !== userId);
@@ -43,7 +42,7 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
                 const userDoc = await getDoc(doc(db, "users", participantId));
                 if (userDoc.exists()) {
                     const userData = userDoc.data();
-                    names[participantId] = userData.firstName + " " + userData.lastName;  // Tilpass dette til hvordan navnene lagres
+                    names[participantId] = `${userData.firstName || ""} ${userData.lastName || ""}`.trim() || "Ukjent bruker";
                 } else {
                     names[participantId] = "Ukjent bruker";
                 }
@@ -60,10 +59,18 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
         if (newMessage.trim() === "" || !conversation) return;
 
         const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
+
         await addDoc(messagesRef, {
             sender: userId,
             content: newMessage,
             timestamp: serverTimestamp(),
+        });
+
+        // Oppdater conversation med lastMessage og lastUpdated
+        const conversationRef = doc(db, "conversations", conversation.conversationId);
+        await updateDoc(conversationRef, {
+            lastMessage: newMessage,
+            lastUpdated: serverTimestamp()
         });
 
         setNewMessage("");
