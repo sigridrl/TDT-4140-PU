@@ -7,21 +7,21 @@ import {
   doc,
   getDoc,
 } from "firebase/firestore";
-import { db } from "../services/firebase";
-import RentalCard from "../pages/RentalCard"; // Import RentalCard component
-import { Rental } from "../types/rental"; // Import the Rental type
+import { db } from "../../services/firebase";
+import RentalCard from "../../pages/RentalCard"; // Import RentalCard component
+import { Rental } from "../../types/rental"; // Import the Rental type
 import { useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth"; // For getting the logged-in user
 import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
-import TopBarEffect from "../components/topBar"; // Import TopBar component
+import TopBarEffect from "../../components/topBar"; // Import TopBar component
 import { Link } from "react-router-dom"; // Import Link for navigation
-import "./Homepage.css";
 import "./profile.css";
-import "./cardGrid.css"; // Import cardGrid.css for styling the grid
-import "../components/topBar.css";
+import "../cardGrid.css"; // Import cardGrid.css for styling the grid
+import "../../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
   const [user] = useAuthState(getAuth());  // Use the auth hook to get user
+  const [picture, setPicture] = useState<string>("");  
   const [bio, setBio] = useState<string>(""); // User's own bio
   const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
   const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({}); // Object to store owner info
@@ -54,7 +54,9 @@ const ProfilePage: React.FC = () => {
         if (userDoc.exists()) {
           const userData = userDoc.data();
           setBio(userData.bio || "Ingen bio tilgjengelig");
+          setPicture(user?.photoURL || "/default-avatar.png");
         }
+
 
         // Fetch names and phone numbers for rental owners
         const ownerIds = rentalsData.map(rental => rental.ownerId);
@@ -89,6 +91,11 @@ const ProfilePage: React.FC = () => {
     <div className="ProfilePage">
       <TopBarEffect>
         <div className="topBarProfile">
+          <img
+            src={picture || "/default-avatar.png"}
+            alt="Profile"
+            className="picture"
+          />
           <h1 className="info">Velkommen til profilen din!</h1>
           <div className="h2-container">
             {/* Display the user's bio */}
