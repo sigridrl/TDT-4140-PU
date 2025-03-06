@@ -52,6 +52,14 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ conversations, onSelectConver
         fetchRentalDetails();
     }, [conversations]);
 
+    // Funksjon for å kutte meldingen til 25 tegn for visning i oversikten (sadebaren)
+    const truncateMessage = (message: string, maxLength: number = 25) => {
+        if (message.length > maxLength) {
+            return message.substring(0, maxLength) + "...";
+        }
+        return message;
+    };
+
     return (
         <div className="chat-sidebar">
             {conversations.map((conv) => (
@@ -61,13 +69,15 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ conversations, onSelectConver
                     onClick={() => onSelectConversation(conv)}
                 >
                     <div>
+                        <p className="chat-sidebar-owner">
+                            {rentalDetails[conv.rentalID]?.ownerName || "Laster..."}
+                        </p>
                         <p className="chat-sidebar-user">
                             {rentalDetails[conv.rentalID]?.rentalName || "Laster..."}
                         </p>
-                        <p className="chat-sidebar-owner">
-                            Eier: {rentalDetails[conv.rentalID]?.ownerName || "Laster..."}
+                        <p className="chat-sidebar-preview">
+                            {truncateMessage(conv.lastMessage)} {/* Bruker truncateMessage her */}
                         </p>
-                        <p className="chat-sidebar-preview">{conv.lastMessage}</p>
                     </div>
                 </div>
             ))}

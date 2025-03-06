@@ -60,21 +60,24 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
 
         const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
 
+        // Legg til den originale meldingen uten truncation
         await addDoc(messagesRef, {
             sender: userId,
             content: newMessage,
             timestamp: serverTimestamp(),
         });
 
-        // Oppdater conversation med lastMessage og lastUpdated
+        // Oppdater conversation med lastMessage (uten truncation)
         const conversationRef = doc(db, "conversations", conversation.conversationId);
         await updateDoc(conversationRef, {
-            lastMessage: newMessage,
-            lastUpdated: serverTimestamp()
+            lastMessage: newMessage,  // Her er ikke truncation brukt
+            lastUpdated: serverTimestamp(),
         });
 
         setNewMessage("");
     };
+
+    // Funksjon for å kutte meldingen til 20 tegn for visning i samtaleoversikten (sadebaren)
 
     if (!conversation) {
         return <div className="chat-content">Velg en samtale for å starte chatting.</div>;
@@ -90,7 +93,9 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
                     return (
                         <div key={msg.messageId} className={`chat-message ${isSender ? 'sender' : 'receiver'}`}>
                             <p className="chat-message-sender">{senderName}</p>
-                            <p className="chat-message-text">{msg.content}</p>
+                            <p className="chat-message-text">
+                                {msg.content} {/* Her er ikke truncation brukt, vis den hele meldingen */}
+                            </p>
                             <p className="chat-message-time">
                                 {msg.timestamp ? new Date(msg.timestamp).toLocaleString() : "Sender..."}
                             </p>
