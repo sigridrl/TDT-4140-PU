@@ -15,7 +15,8 @@ const EditRental = () => {
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false); // Stat for admin brukere
+  const [, setIsAdmin] = useState<boolean>(false);
+  const [rental, setRental] = useState<any>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,10 +24,11 @@ const EditRental = () => {
       if (!id) return;
       const data = await getRental(id);
       if (data) {
+        setRental(data);
         if (data.ownerId !== user?.uid) {
           const userDoc = await getUser(user?.uid || "");
           if (!userDoc?.isAdmin) {
-            alert("You are not authorized to edit this rental.");
+            alert("Du har ikke tilgang til å redigere denne annonsen.");
             navigate(`/listing/${id}`);
             return;
           }
@@ -44,7 +46,8 @@ const EditRental = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!user) return alert("You must be logged in to edit a rental!");
+    if (!user) return alert("Du må være logget inn!");
+    if (!rental) return alert("Annonseinformasjon mangler!");
 
     const updatedRental = {
       title,
@@ -52,27 +55,27 @@ const EditRental = () => {
       price,
       location,
       imageUrl,
-      ownerId: user.uid,
+      ownerId: rental.ownerId,
     };
 
     setLoading(true);
     try {
       if (id) {
         await updateRental(id, updatedRental);
+        navigate(`/listing/${id}`);
       } else {
-        alert("Rental ID is missing.");
+        alert("Annonse-ID mangler.");
       }
-      navigate(`/listing/${id}`);
     } catch (error) {
-      alert("Failed to update rental");
+      alert("Kunne ikke oppdatere annonsen");
     }
     setLoading(false);
   };
 
   const handleDelete = async () => {
-    if (!user) return alert("You must be logged in to delete a rental!");
-    if (!id) return alert("Rental ID is missing.");
-    const confirmDelete = window.confirm("Are you sure you want to delete this rental?");
+    if (!user) return alert("Du må være logget inn!");
+    if (!id) return alert("Annonse-ID mangler.");
+    const confirmDelete = window.confirm("Er du sikker på at du vil slette annonsen?");
     if (!confirmDelete) return;
 
     setLoading(true);
@@ -80,7 +83,7 @@ const EditRental = () => {
       await deleteRental(id);
       navigate("/");
     } catch (error) {
-      alert("Failed to delete rental");
+      alert("Kunne ikke slette annonsen");
     }
     setLoading(false);
   };
@@ -91,20 +94,20 @@ const EditRental = () => {
         <h2>Rediger annonse</h2>
         <input
           type="text"
-          placeholder="Title"
+          placeholder="Tittel"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
         <textarea
-          placeholder="Description"
+          placeholder="Beskrivelse"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
         />
         <input
           type="number"
-          placeholder="Price"
+          placeholder="Pris"
           value={price}
           onChange={(e) => setPrice(Number(e.target.value))}
           min="0"
@@ -112,23 +115,23 @@ const EditRental = () => {
         />
         <input
           type="text"
-          placeholder="Location"
+          placeholder="Sted"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           required
         />
         <input
           type="text"
-          placeholder="Image URL"
+          placeholder="Bilde-URL"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
+        {imageUrl && <img src={imageUrl} alt="Forhåndsvisning" className="image-preview" />}
         <button type="submit" disabled={loading}>
-          {loading ? "Updating..." : "Oppdater annonse"}
+          {loading ? "Oppdaterer..." : "Oppdater annonse"}
         </button>
         <button type="button" onClick={handleDelete} disabled={loading} className="delete-btn">
-          {loading ? "Deleting..." : "Slett annonse"}
+          {loading ? "Sletter..." : "Slett annonse"}
         </button>
       </form>
     </div>
