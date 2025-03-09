@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getRental, updateRental, deleteRental } from "../services/rentalService";
 import { auth } from "../services/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
+import { getUser } from "../services/userService"; 
 import "./AddRental.css";
 
 const EditRental = () => {
@@ -14,6 +15,7 @@ const EditRental = () => {
   const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false); // Stat for admin brukere
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,9 +24,13 @@ const EditRental = () => {
       const data = await getRental(id);
       if (data) {
         if (data.ownerId !== user?.uid) {
-          alert("You are not authorized to edit this rental.");
-          navigate(`/listing/${id}`);
-          return;
+          const userDoc = await getUser(user?.uid || "");
+          if (!userDoc?.isAdmin) {
+            alert("You are not authorized to edit this rental.");
+            navigate(`/listing/${id}`);
+            return;
+          }
+          setIsAdmin(true);
         }
         setTitle(data.title);
         setDescription(data.description);
