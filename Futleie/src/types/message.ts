@@ -1,6 +1,6 @@
 export type Message = {
-    id: string;
+    messageId: string;
     sender: string;
     content: string;
-    timestamp?: Date;
+    timestamp: Date;
 };
