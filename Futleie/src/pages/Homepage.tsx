@@ -1,64 +1,76 @@
 import { useEffect, useState } from "react";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
-import { db } from "../services/firebase";
-import RentalCard from "../pages/RentalCard"; // Import RentalCard component
-import { Rental } from "../types/rental"; // Import the Rental type
+import { db, auth } from "../services/firebase";
+import RentalCard from "../pages/RentalCard";
+import { Rental } from "../types/rental";
 import "./Homepage.css";
 import "./cardGrid.css";
 import { Link } from "react-router-dom";
 
 const Homepage = () => {
-  const [rentals, setRentals] = useState<Rental[]>([]); // State for rentals
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({}); // State for owner info (name + phone number)
-  const [loading, setLoading] = useState(true); // Loading state
+  const [matchingRentals, setMatchingRentals] = useState<Rental[]>([]);
+  const [recentRentals, setRecentRentals] = useState<Rental[]>([]);
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({});
+  const [loading, setLoading] = useState(true);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   useEffect(() => {
-    const fetchRentals = async () => {
+    const fetchUserSearchesAndRentals = async () => {
       try {
-        // Get all rentals from Firestore
+        const user = auth.currentUser;
+        if (!user) return;
+
+        // 🔹 Hent brukerens siste søk
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        let searches: string[] = userSnap.exists() ? userSnap.data().recentSearches || [] : [];
+        setRecentSearches(searches);
+
+        // 🔹 Hent alle annonser
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => {
-          const rentalData = doc.data();
+        let rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Rental[];
 
-          // Ensure all required fields are present before creating a Rental object
-          const rental: Rental = {
-            id: doc.id,
-            title: rentalData.title || "",
-            description: rentalData.description || "",
-            price: rentalData.price || 0,
-            location: rentalData.location || "",
-            imageUrl: rentalData.imageUrl || "",
-            createdAt: rentalData.createdAt || 0,
-            ownerId: rentalData.ownerId || "",
-          };
+        // 🔹 Filtrer annonser basert på brukerens søk
+        let matching: Rental[] = [];
+        let recent: Rental[] = [];
 
-          return rental;
+        rentalsData.forEach((rental) => {
+          const matchesSearch = searches.some((search) =>
+            rental.title.toLowerCase().includes(search.toLowerCase()) ||
+            rental.description.toLowerCase().includes(search.toLowerCase()) ||
+            rental.location.toLowerCase().includes(search.toLowerCase())
+          );
+
+          if (matchesSearch) {
+            matching.push(rental);
+          } else {
+            recent.push(rental);
+          }
         });
 
-        // Sort rentals by creation date (newest first)
-        rentalsData.sort((a, b) => b.createdAt - a.createdAt);
+        // 🔹 Sorter begge lister etter `createdAt` (nyeste først)
+        matching.sort((a, b) => b.createdAt - a.createdAt);
+        recent.sort((a, b) => b.createdAt - a.createdAt);
 
-        setRentals(rentalsData);
+        setMatchingRentals(matching);
+        setRecentRentals(recent);
 
-        // Get unique owner IDs from rentals
-        const ownerIds = rentalsData.map((rental) => rental.ownerId);
-        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
+        // 🔹 Hent eierdata parallelt for bedre ytelse
+        const ownerIds = Array.from(new Set(rentalsData.map((rental) => rental.ownerId)));
+        const ownerData = await Promise.all(
+          ownerIds.map(async (ownerId) => {
+            const userRef = doc(db, "users", ownerId);
+            const userDoc = await getDoc(userRef);
+            return userDoc.exists()
+              ? { id: ownerId, name: `${userDoc.data().firstName} ${userDoc.data().lastName}`, phoneNumber: userDoc.data().phoneNumber || "Ukjent nummer" }
+              : { id: ownerId, name: "Ukjent eier", phoneNumber: "Ukjent nummer" };
+          })
+        );
 
-        // Fetch names and phone numbers for each owner
-        const ownerNamesData: { [key: string]: { name: string; phoneNumber: string } } = {};
-        for (const ownerId of uniqueOwnerIds) {
-          const userRef = doc(db, "users", ownerId);
-          const userDoc = await getDoc(userRef);
-          if (userDoc.exists()) {
-            const userData = userDoc.data();
-            ownerNamesData[ownerId] = {
-              name: `${userData.firstName} ${userData.lastName}`,
-              phoneNumber: userData.phoneNumber || "Ukjent nummer", // Default if phone number is not available
-            };
-          }
-        }
-
-        setOwnerNames(ownerNamesData); // Store owner info
+        setOwnerNames(ownerData.reduce((acc, owner) => ({ ...acc, [owner.id]: { name: owner.name, phoneNumber: owner.phoneNumber } }), {}));
       } catch (error) {
         console.error("Feil ved henting av annonser:", error);
       } finally {
@@ -66,34 +78,55 @@ const Homepage = () => {
       }
     };
 
-    fetchRentals();
-  }, []); // Empty dependency array means this runs only once when the component mounts
+    fetchUserSearchesAndRentals();
+  }, []);
 
   return (
     <div className="homepage">
+      {/* 🔹 Seksjon 1: Basert på brukerens søk */}
+      {recentSearches.length > 0 && matchingRentals.length > 0 && (
+        <section className="recent-listings">
+          <h2>Personlige anbefalinger</h2>
+          {loading ? (
+            <p>Laster inn annonser...</p>
+          ) : (
+            <div className="cardGrid">
+              {matchingRentals.map((rental) => (
+                <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                  <RentalCard
+                    title={rental.title}
+                    description={rental.description}
+                    price={rental.price}
+                    location={rental.location}
+                    imageUrl={rental.imageUrl || "/default-image.jpg"}
+                    createdAt={rental.createdAt}
+                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 🔹 Seksjon 2: Nyeste annonser */}
       <section className="recent-listings">
         <h2>Nye annonser</h2>
         {loading ? (
           <p>Laster inn annonser...</p>
         ) : (
           <div className="cardGrid">
-            {rentals.length > 0 ? (
-              rentals.map((rental) => (
-                <Link
-                  to={`/listing/${rental.id}`} // Navigate to rental details page
-                  key={rental.id} className="card-link"
-                >
+            {recentRentals.length > 0 ? (
+              recentRentals.map((rental) => (
+                <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
                   <RentalCard
                     title={rental.title}
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
-                    imageUrl={rental.imageUrl}
-                    createdAt={rental.createdAt} // Pass timestamp as a number
-                    ownerName={ownerNames[rental.ownerId]
-                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                      : "Ukjent eier"
-                    } // Display owner's name and phone number in the desired format
+                    imageUrl={rental.imageUrl || "/default-image.jpg"}
+                    createdAt={rental.createdAt}
+                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
                   />
                 </Link>
               ))
