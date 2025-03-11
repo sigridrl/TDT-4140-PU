@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { auth, signInWithGoogle, logOut } from "../services/firebase";
+import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
+import { doc, updateDoc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
@@ -17,14 +18,33 @@ const Navbar = () => {
     return () => unsubscribe();
   }, []);
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     if (!searchTerm.trim()) return; // Hindrer søk hvis feltet er tomt
+  
+    const user = auth.currentUser;
+    if (user) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userRef);
+        const currentSearches = userDoc.exists() ? userDoc.data().recentSearches || [] : [];
+        const updatedSearches = [searchTerm.trim(), ...currentSearches.filter((s: string) => s !== searchTerm.trim())];
+        const limitedSearches = updatedSearches.slice(0, 3);
+          await updateDoc(userRef, {
+          recentSearches: limitedSearches,
+        });
+        
+      } catch (error) {
+        console.error("Feil ved lagring av søk:", error);
+      }
+    }
+  
     navigate(`/search?query=${searchTerm}`);
     setSearchTerm(""); // Tømmer søkefeltet etter søk
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
+      event.preventDefault(); // Forhindrer standard oppførsel
       handleSearch();
     }
   };
