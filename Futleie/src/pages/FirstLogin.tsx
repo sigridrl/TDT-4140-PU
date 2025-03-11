@@ -36,6 +36,7 @@ const FirstLogin = () => {
               phoneNumber: "",
               bio: "",
               isAdmin: false,  // <-- Her settes standardverdien
+              recentSearches: [],
             };
             await setDoc(userRef, newUser);
             setUserData(newUser);

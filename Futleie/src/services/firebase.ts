@@ -64,6 +64,7 @@ export const signInWithGoogle = async () => {
         createdAt: new Date(),
         bio: "",
         isAdmin: false,
+        recentSearches: [],
       }
 
       await saveUserToFirestore(newUser);
