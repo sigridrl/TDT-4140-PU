@@ -27,7 +27,7 @@ const Navbar = () => {
         const userRef = doc(db, "users", user.uid);
         const userDoc = await getDoc(userRef);
         const currentSearches = userDoc.exists() ? userDoc.data().recentSearches || [] : [];
-        const updatedSearches = [searchTerm.trim(), ...currentSearches.filter((s: string) => s !== searchTerm.trim())];
+        const updatedSearches = [searchTerm.trim().toLowerCase(), ...currentSearches.filter((s: string) => s !== searchTerm.trim().toLowerCase())];
         const limitedSearches = updatedSearches.slice(0, 3);
           await updateDoc(userRef, {
           recentSearches: limitedSearches,
