@@ -4,7 +4,7 @@ import { getRental } from "../services/rentalService";
 import { getUser } from "../services/userService";
 import { getCurrentUser } from "../services/authService";  
 import { Rental } from "../types/rental";
-import { Heart, MessageCircle, ShoppingBag, Edit } from "lucide-react"; 
+import { Heart, MessageCircle, ShoppingBag, Edit, Gavel } from "lucide-react"; 
 import "./RentalPage.css";
 
 const RentalPage = () => {
@@ -65,10 +65,13 @@ const RentalPage = () => {
         <button className="btn btn-ghost">
           <MessageCircle className="icon" /> Send melding
         </button>
-        <button className="btn btn-primary">
-          <ShoppingBag className="icon" /> Lån
-        </button>
-        
+        <Link to={`/rent/${id}`} className="btn btn-primary">
+            <ShoppingBag className="icon" /> Lån
+          </Link>
+        <Link to={`/bid/${id}`} className="btn btn-primary">
+            <Gavel className="icon" /> Gi bud
+          </Link>
+
         {/* Show "Edit" button if the current user is the owner or an admin */}
         {isOwnerOrAdmin && (
           <Link to={`/edit/${id}`} className="btn btn-primary">
