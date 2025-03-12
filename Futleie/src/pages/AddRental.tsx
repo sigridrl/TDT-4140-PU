@@ -18,11 +18,7 @@ const AddRental = () => {
   const availableTags = ["Bygg & verktøy", "Sport & fritid", "Hjem & hage", "Film & foto", "Elektronikk", "Kjøretøy", "Fest" , "Annet"];
 
   const handleTagChange = (tag: string) => {
-    setTags(prevTags =>
-      prevTags.includes(tag) 
-        ? prevTags.filter(t => t !== tag) // Fjern tag hvis den allerede er valgt
-        : [...prevTags, tag] // Legg til tag hvis den ikke er valgt
-    );
+    setTags([tag]); // Tillater kun én valgt tag om gangen
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -94,7 +90,7 @@ const AddRental = () => {
             {availableTags.map(tag => (
               <label key={tag} className="checkbox-label">
                 <input
-                  type="checkbox"
+                  type="checkbox" // velg checkbox eller radio
                   value={tag}
                   checked={tags.includes(tag)}
                   onChange={() => handleTagChange(tag)}
