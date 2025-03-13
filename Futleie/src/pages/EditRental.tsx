@@ -13,11 +13,13 @@ const EditRental = () => {
   const [price, setPrice] = useState(0);
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const [, setIsAdmin] = useState<boolean>(false);
   const [rental, setRental] = useState<any>(null);
   const navigate = useNavigate();
+  const availableTags = ["Bygg & verktøy", "Sport & fritid", "Hjem & hage", "Film & foto", "Elektronikk", "Kjøretøy", "Fest" , "Annet"];
 
   useEffect(() => {
     const fetchRental = async () => {
@@ -39,10 +41,16 @@ const EditRental = () => {
         setPrice(data.price);
         setLocation(data.location);
         setImageUrl(data.imageUrl || "");
+        setTags(data.tags ?? []); 
       }
     };
     fetchRental();
   }, [id, user, navigate]);
+
+  const handleTagChange = (tag: string) => {
+    setTags([tag]); // Tillater kun én valgt tag om gangen
+  };
+  
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -55,6 +63,7 @@ const EditRental = () => {
       price,
       location,
       imageUrl,
+      tags, 
       ownerId: rental.ownerId,
     };
 
@@ -126,7 +135,25 @@ const EditRental = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        {imageUrl && <img src={imageUrl} alt="Forhåndsvisning" className="image-preview" />}
+        <div>
+          <h3>Velg tags:</h3>
+          <div className="checkbox-group">
+            {availableTags.map(tag => (
+              <label key={tag} className="checkbox-label">
+                <input
+                  type="checkbox"
+                  value={tag}
+                  checked={tags.includes(tag)}
+                  onChange={() => handleTagChange(tag)}
+                />
+                <span>{tag}</span> {/* Sørger for at teksten er riktig justert */}
+              </label>
+            ))}
+          </div>
+          <p>Valgte tags: {tags.join(", ")}</p>
+        </div>
+  
+        {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
           {loading ? "Oppdaterer..." : "Oppdater annonse"}
         </button>

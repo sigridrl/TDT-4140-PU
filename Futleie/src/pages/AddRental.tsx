@@ -11,9 +11,15 @@ const AddRental = () => {
   const [price, setPrice] = useState("0");
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const navigate = useNavigate();
+  const availableTags = ["Bygg & verktøy", "Sport & fritid", "Hjem & hage", "Film & foto", "Elektronikk", "Kjøretøy", "Fest" , "Annet"];
+
+  const handleTagChange = (tag: string) => {
+    setTags([tag]); // Tillater kun én valgt tag om gangen
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -25,6 +31,7 @@ const AddRental = () => {
       price: parseFloat(price),
       location,
       imageUrl,
+      tags,
       ownerId: user.uid,
     };
 
@@ -72,10 +79,29 @@ const AddRental = () => {
         />
         <input
           type="text"
-          placeholder="BIlde (URL)"
+          placeholder="Bilde (URL)"
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
+        
+        <div>
+          <h3>Velg tags:</h3>
+          <div className="checkbox-group">
+            {availableTags.map(tag => (
+              <label key={tag} className="checkbox-label">
+                <input
+                  type="checkbox" // velg checkbox eller radio
+                  value={tag}
+                  checked={tags.includes(tag)}
+                  onChange={() => handleTagChange(tag)}
+                />
+                <span>{tag}</span> {/* Sørger for at teksten er riktig justert */}
+              </label>
+            ))}
+          </div>
+          <p>Valgte tags: {tags.join(", ")}</p>
+        </div>
+
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
         <button type="submit" disabled={loading}>
           {loading ? "Legger ut..." : "Legg ut"}

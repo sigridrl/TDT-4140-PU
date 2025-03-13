@@ -79,4 +79,21 @@
     font-size: 1rem;
   }
 }
- 
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column; /* Plasserer checkboxene i en kolonne */
+  gap: 6px; /* Gir mellomrom mellom hver linje */
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center; /* Sørger for at checkbox og tekst er på samme linje */
+  gap: 10px; /* Gir passe mellomrom mellom checkbox og tekst */
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 16px; /* Setter fast størrelse på checkbox */
+  height: 16px;
+}
