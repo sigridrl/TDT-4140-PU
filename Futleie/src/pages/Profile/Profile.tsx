@@ -21,10 +21,10 @@ import "../../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
   const [user] = useAuthState(getAuth());  // Use the auth hook to get user
-  const [picture, setPicture] = useState<string>("");  
   const [bio, setBio] = useState<string>(""); // User's own bio
   const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({}); // Object to store owner info
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({}); // Object to store owner info
+  const [username, setUsername] = useState<string>("Ukjent bruker");
   const [loading, setLoading] = useState(true); // Loading state
   const navigate = useNavigate();
 
@@ -54,7 +54,6 @@ const ProfilePage: React.FC = () => {
         if (userDoc.exists()) {
           const userData = userDoc.data();
           setBio(userData.bio || "Ingen bio tilgjengelig");
-          setPicture(user?.photoURL || "/default-avatar.png");
         }
 
 
@@ -96,11 +95,14 @@ const ProfilePage: React.FC = () => {
             alt="Profile"
             className="picture"
           />
-          <h1 className="info">Velkommen til profilen din!</h1>
-          <div className="h2-container">
-            {/* Display the user's bio */}
-            <h2 className="bio">{bio}</h2>
-            <button onClick={() => navigate("/settings")}>Rediger bio</button>
+          <h1 className="username">{user?.displayUsername || "Ukjent bruker"}</h1>
+
+          <div className="container1">
+            <h2 className="name">{user?.displayName || "Ukjent bruker"}</h2>
+            <p className="bio">{bio}</p>
+          </div>
+          <div className="container2">
+            <p className="bio">{bio}</p>
           </div>
         </div>
       </TopBarEffect>
@@ -116,7 +118,7 @@ const ProfilePage: React.FC = () => {
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
-                  to={`/listing/${rental.id}`} 
+                  to={`/listing/${rental.id}`}
                   key={rental.id} className="card-link"
                 >
                   <RentalCard
