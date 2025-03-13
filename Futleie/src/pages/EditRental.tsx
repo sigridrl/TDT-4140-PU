@@ -64,7 +64,7 @@ const EditRental = () => {
       location,
       imageUrl,
       tags, 
-      ownerId: user.uid,
+      ownerId: rental.ownerId,
     };
 
     setLoading(true);
