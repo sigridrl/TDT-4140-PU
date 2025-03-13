@@ -11,4 +11,5 @@ export interface User {
     createdAt: Date;
     bio: string;
     isAdmin: boolean;
+    recentSearches: string[];
   }

@@ -8,12 +8,12 @@ import Navbar from "./components/Navbar";
 import Homepage from "./pages/Homepage";
 import AddRental from "./pages/AddRental";
 import FirstLogin from "./pages/FirstLogin";
-import ProfilePage from "./pages/Profile";
+import ProfilePage from "./pages/Profile/Profile";
 import SettingsPage from "./pages/Settings/SettingsPage";
 import RentalPage from "./pages/RentalPage";
 import EditRental from "./pages/EditRental"; 
 import SearchPage from "./pages/SearchPage"; 
-import Chat from "./pages/Chat";
+import ChatPage from "./pages/Chat/ChatPage";
 
 const db = getFirestore();
 
@@ -80,7 +80,7 @@ const App = () => {
         <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/chat" element={<Chat/>} />
+        <Route path="/chat" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/listing/:id" element={<RentalPage />} /> 

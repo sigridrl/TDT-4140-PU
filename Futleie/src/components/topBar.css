@@ -6,4 +6,6 @@
     top: 0;
     width: 100%;
     transition: top 0.3s ease-in-out;
+    height: 1px;
+    overflow: hidden;
 }

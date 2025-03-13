@@ -17,12 +17,29 @@ const FirstLogin = () => {
         try {
           const userRef = doc(db, "users", user.uid);
           const docSnapshot = await getDoc(userRef);
-
+  
           if (docSnapshot.exists()) {
             const data = docSnapshot.data() as User;
             setUserData(data); 
           } else {
-            setError("Brukeren finnes ikke i databasen.");
+            // Her lager du en ny bruker med isAdmin satt til false som standard
+            const newUser: User = {
+              uid: user.uid,
+              createdAt: new Date(),
+              userName: "",
+              firstName: "",
+              lastName: "",
+              streetName: "",
+              streetNumber: "",
+              postNumber: "",
+              postLocation: "",
+              phoneNumber: "",
+              bio: "",
+              isAdmin: false,  // <-- Her settes standardverdien
+              recentSearches: [],
+            };
+            await setDoc(userRef, newUser);
+            setUserData(newUser);
           }
         } catch (err) {
           console.error("Feil ved henting av brukerdata:", err);
@@ -31,10 +48,11 @@ const FirstLogin = () => {
           setIsLoading(false); 
         }
       };
-
+  
       fetchUserData();
     }
   }, [user]);
+  
 
   if (isLoading) {
     return <div className="loading">Laster brukerdata...</div>;

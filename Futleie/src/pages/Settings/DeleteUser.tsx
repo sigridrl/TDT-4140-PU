@@ -1,13 +1,14 @@
 import React, { useState } from "react";
-import './DeleteUser.css';  // Importer CSS-filen
-import { deleteDoc, doc } from "firebase/firestore";
+import './DeleteUser.css';
+import { deleteDoc, doc, collection, query, where, getDocs } from "firebase/firestore";
 import { auth, db } from "../../services/firebase";
 import { useNavigate } from "react-router-dom";
 import { useAuthState } from "react-firebase-hooks/auth";
+import { GoogleAuthProvider, reauthenticateWithPopup } from "firebase/auth";
 
 const DeleteUser: React.FC = () => {
     const [user] = useAuthState(auth);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
     const navigate = useNavigate();
@@ -18,25 +19,26 @@ const DeleteUser: React.FC = () => {
             return;
         }
 
-
         setError(null);
         setIsLoading(true);
         setSuccess(null);
 
         try {
-            const userRef = doc(db, "users", user.uid);
-            console.log(`Sletter bruker med UID: ${user.uid}`);
+            const provider = new GoogleAuthProvider();
+            await reauthenticateWithPopup(user, provider);
 
+            const userRef = doc(db, "users", user.uid);
             await deleteDoc(userRef);
 
+            const userPostsQuery = query(collection(db, "rentals"), where("ownerId", "==", user.uid));
+            const userPostsSnapshot = await getDocs(userPostsQuery);
+            await Promise.all(userPostsSnapshot.docs.map((doc) => deleteDoc(doc.ref)));
+
+            await user.delete();
+
             setSuccess("Brukeren ble slettet!");
-            setError(null);
 
-            await auth.signOut();
-
-            setTimeout(() => {
-                navigate("/Homepage");  
-            }, 5000);
+            navigate("/login");
 
         } catch (err) {
             console.error("Feil ved sletting av bruker:", err);
@@ -54,7 +56,7 @@ const DeleteUser: React.FC = () => {
                 onClick={handleDeleteUser}
                 disabled={isLoading}
             >
-                {isLoading ? "Slett bruker" : "Slett bruker"}
+                {isLoading ? "Sletter..." : "Slett bruker"}
             </button>
             {error && <p className="error-message">{error}</p>}
             {success && <p className="success-message">{success}</p>}
@@ -63,4 +65,3 @@ const DeleteUser: React.FC = () => {
 };
 
 export default DeleteUser;
-

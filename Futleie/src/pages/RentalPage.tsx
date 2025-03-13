@@ -4,7 +4,7 @@ import { getRental } from "../services/rentalService";
 import { getUser } from "../services/userService";
 import { getCurrentUser } from "../services/authService";  
 import { Rental } from "../types/rental";
-import { Heart, MessageCircle, ShoppingBag, Edit } from "lucide-react"; 
+import { Heart, MessageCircle, ShoppingBag, Edit, Gavel } from "lucide-react"; 
 import "./RentalPage.css";
 
 const RentalPage = () => {
@@ -13,6 +13,7 @@ const RentalPage = () => {
   const [ownerName, setOwnerName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<string | null>(null); // State for the logged-in user
+  const [isAdmin, setIsAdmin] = useState<boolean>(false); // State for admin status
 
   useEffect(() => {
     const fetchRental = async () => {
@@ -33,6 +34,10 @@ const RentalPage = () => {
     const fetchCurrentUser = async () => {
       const user = await getCurrentUser();
       setCurrentUser(user?.uid || null); 
+      if (user) {
+        const userDoc = await getUser(user.uid);
+        setIsAdmin(userDoc?.isAdmin || false);
+      }
     };
     fetchCurrentUser();
   }, []);
@@ -40,7 +45,7 @@ const RentalPage = () => {
   if (loading) return <div className="loading">Laster...</div>;
   if (!rental) return <div className="error">Objekt ikke funnet.</div>;
 
-  const isOwner = rental.ownerId === currentUser; // Check if the current user is the owner
+  const isOwnerOrAdmin = rental.ownerId === currentUser || isAdmin; // Check if the current user is the owner or an admin
 
   return (
     <div className="rental-page">
@@ -60,12 +65,15 @@ const RentalPage = () => {
         <button className="btn btn-ghost">
           <MessageCircle className="icon" /> Send melding
         </button>
-        <button className="btn btn-primary">
-          <ShoppingBag className="icon" /> Lån
-        </button>
-        
-        {/* Show "Edit" button if the current user is the owner */}
-        {isOwner && (
+        <Link to={`/rent/${id}`} className="btn btn-primary">
+            <ShoppingBag className="icon" /> Lån
+          </Link>
+        <Link to={`/bid/${id}`} className="btn btn-primary">
+            <Gavel className="icon" /> Gi bud
+          </Link>
+
+        {/* Show "Edit" button if the current user is the owner or an admin */}
+        {isOwnerOrAdmin && (
           <Link to={`/edit/${id}`} className="btn btn-primary">
             <Edit className="icon" /> Rediger
           </Link>

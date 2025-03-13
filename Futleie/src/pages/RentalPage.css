@@ -61,6 +61,7 @@
     border-radius: 12px;
     cursor: pointer;
     transition: 0.3s;
+    text-decoration: none;
   }
   
   /* Button styles */
@@ -92,6 +93,16 @@
   }
   
   .btn-primary:hover {
+    background: #0056b3;
+  }
+
+  .btn-gavel {
+    background: #007bff;
+    color: white;
+    border: none;
+  }
+  
+  .btn-gavel:hover {
     background: #0056b3;
   }
   
