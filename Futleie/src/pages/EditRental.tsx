@@ -13,7 +13,7 @@ const EditRental = () => {
   const [price, setPrice] = useState(0);
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
+  const [tag, setTag] = useState("");
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const [, setIsAdmin] = useState<boolean>(false);
@@ -41,14 +41,14 @@ const EditRental = () => {
         setPrice(data.price);
         setLocation(data.location);
         setImageUrl(data.imageUrl || "");
-        setTags(data.tags ?? []); 
+        setTag(data.tag ?? []); 
       }
     };
     fetchRental();
   }, [id, user, navigate]);
 
   const handleTagChange = (tag: string) => {
-    setTags([tag]); // Tillater kun én valgt tag om gangen
+    setTag(tag); // Tillater kun én valgt tag om gangen
   };
   
 
@@ -63,7 +63,7 @@ const EditRental = () => {
       price,
       location,
       imageUrl,
-      tags, 
+      tag, 
       ownerId: rental.ownerId,
     };
 
@@ -136,21 +136,21 @@ const EditRental = () => {
           onChange={(e) => setImageUrl(e.target.value)}
         />
         <div>
-          <h3>Velg tags:</h3>
+          <h3>Velg en tag:</h3>
           <div className="checkbox-group">
-            {availableTags.map(tag => (
-              <label key={tag} className="checkbox-label">
+            {availableTags.map(t => (
+              <label key={t} className="checkbox-label">
                 <input
-                  type="checkbox"
-                  value={tag}
-                  checked={tags.includes(tag)}
-                  onChange={() => handleTagChange(tag)}
+                  type="checkbox" // Holder utseendet som checkbox
+                  value={t}
+                  checked={tag === t} // Kun én kan være valgt
+                  onChange={() => handleTagChange(t)}
                 />
-                <span>{tag}</span> {/* Sørger for at teksten er riktig justert */}
+                <span>{t}</span>
               </label>
             ))}
           </div>
-          <p>Valgte tags: {tags.join(", ")}</p>
+          <p>Valgt tag: {tag || "Ingen valgt"}</p>
         </div>
   
         {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}

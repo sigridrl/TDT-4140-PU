@@ -10,6 +10,7 @@ interface RentalCardProps {
   description: string;
   price: number;
   location: string;
+  tag: string; 
   imageUrl?: string;
   createdAt: number | Timestamp; // Endre type til å inkludere Firebase.firestore.Timestamp
   ownerName: string;
@@ -20,6 +21,7 @@ const RentalCard: React.FC<RentalCardProps> = ({
   description, 
   price, 
   location, 
+  tag, 
   imageUrl, 
   createdAt, 
   ownerName, 
@@ -54,6 +56,7 @@ const RentalCard: React.FC<RentalCardProps> = ({
       <p className="description">{description}</p>
       <p className="price">{price} kr/dag</p>
       <p className="location">📍 {location}</p>
+      {tag && <p className="tag">🏷️ {tag}</p>}
       <p className="owner">Eier: {ownerName}</p>
       <p className="createdAt">⏳ Opprettet: {formatDate(createdAt)}</p> {/* Bruker formatDate for å vise datoen */}
     </div>
