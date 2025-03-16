@@ -80,12 +80,13 @@ const App = () => {
         <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/chat" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
+        <Route path="/chat/" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/listing/:id" element={<RentalPage />} /> 
         <Route path="/search" element={<SearchPage />} /> 
         <Route path="/edit/:id" element={<EditRental />} /> 
+        <Route path="/chat/:rentalID" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
       </Routes>
     </div>
   );
