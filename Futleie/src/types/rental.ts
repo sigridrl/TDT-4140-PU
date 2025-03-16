@@ -1,4 +1,5 @@
 export type Rental = {
+  rentalRequest: boolean;
   id?: string; 
   title: string;
   description: string;
@@ -8,4 +9,6 @@ export type Rental = {
   tags?: string[];
   createdAt: number;
   ownerId: string;
+  rentaltRequest: boolean
+  isOwnerProfile: boolean
 };

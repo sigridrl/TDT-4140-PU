@@ -1,0 +1,16 @@
+.rent-page-outer{
+    margin-top: 150px;
+    flex-direction: column;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    transform: scale(0.75); /* Zoom ut til 90% */
+    transform-origin: center; /* Sett opprinnelsen til midten */
+}
+.rent-container{
+    flex-direction: column;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
