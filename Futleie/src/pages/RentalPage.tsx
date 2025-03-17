@@ -62,9 +62,9 @@ const RentalPage = () => {
         <button className="btn btn-ghost">
           <Heart className="icon" /> Lagre
         </button>
-        <button className="btn btn-ghost">
-          <MessageCircle className="icon" /> Send melding
-        </button>
+        <Link to={`/chat/${id}`} className="btn btn-ghost">
+            <MessageCircle className="icon" /> Send melding
+          </Link>
         <Link to={`/rent/${id}`} className="btn btn-primary">
             <ShoppingBag className="icon" /> Lån
           </Link>
