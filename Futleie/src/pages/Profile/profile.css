@@ -1,9 +1,13 @@
 .ProfilePage {
     background-color: #ededed;
+    font-family: 'Inter', sans-serif;
 }
+
+
 
 .gird-size {
     width: 600px;
+    
 }
 
 .ProfilePage .topBarProfile .h2-container {
@@ -38,64 +42,43 @@
 }
 
 .topBarProfile {
+    display: flex;
+    flex-direction: column;
+    /* Sikrer at container2 havner under profileHeader */
+    align-items: flex-start;
     width: 100vw;
     background-color: rgb(255, 255, 255);
     min-height: 200px;
     box-shadow: 0px 3px rgba(0, 0, 0, 0.1);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    /* Flytter alt til venstre */
     padding: 20px 40px;
-    /* Justerer padding for mer luft */
+}
+
+.profileHeader {
+    display: flex;
+    align-items: center;
+    /* Holder bildet og container1 på samme linje */
+    gap: 15px;
+    margin-left: 70px;
 }
 
 .picture {
-    width: 120px;
-    height: 120px;
+    width: 150px;
+    height: 150px;
     border-radius: 50%;
     object-fit: cover;
-    margin-bottom: 10px;
-    margin-left: 80px;
-    /* Avstand til brukernavnet */
-    padding: 0;
 }
 
 .container1 {
     display: flex;
     flex-direction: column;
-    /* Sørger for at navn og bio er stablet vertikalt */
     align-items: flex-start;
-    /* Justerer tekstene til toppen */
-    margin-left: 70px;
-    margin-top: 5px;
-}
-
-.name {
-    font-family: 'Inter', sans-serif;
-    text-align: left;
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 5px;
-    /* Sørger for luft mellom navn og bio */
-}
-
-.bio {
-    font-family: 'Inter', sans-serif;
-    text-align: left;
-    max-width: 80%;
-    font-size: 14px;
-    margin-top: 10px;
-    margin-left: 5px;
-    color: gray;
 }
 
 .container2 {
-    display: flex;
-    flex-direction: row;
-    /* Sørger for at navn og bio er stablet vertikalt */
-    align-items: flex-start;
-    /* Justerer tekstene til toppen */
-    margin-left: 70px;
-    margin-top: 5px;
+    margin-top: 10px;
+    /* Avstand mellom profil-header og brukernavn */
+    text-align: left;
+    margin-left: 100px;
+    font-size: 10px;
+    border-radius: 20%;
 }
