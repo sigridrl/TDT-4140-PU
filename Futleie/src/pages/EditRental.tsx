@@ -41,17 +41,16 @@ const EditRental = () => {
         setPrice(data.price);
         setLocation(data.location);
         setImageUrl(data.imageUrl || "");
-        setTag(data.tag ?? []); 
+        setTag(data.tag ?? "");
       }
     };
     fetchRental();
   }, [id, user, navigate]);
 
   const handleTagChange = (tag: string) => {
-    setTag(tag); // Tillater kun én valgt tag om gangen
+    setTag(tag);
   };
   
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return alert("Du må være logget inn!");
@@ -141,9 +140,9 @@ const EditRental = () => {
             {availableTags.map(t => (
               <label key={t} className="checkbox-label">
                 <input
-                  type="checkbox" // Holder utseendet som checkbox
+                  type="checkbox"
                   value={t}
-                  checked={tag === t} // Kun én kan være valgt
+                  checked={tag === t}
                   onChange={() => handleTagChange(t)}
                 />
                 <span>{t}</span>
