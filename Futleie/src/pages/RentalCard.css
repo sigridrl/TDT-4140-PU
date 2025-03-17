@@ -38,7 +38,7 @@
     font-weight: bold;
   }
   
-  .location, .owner, .createdAt {
+  .location, .owner, .createdAt, .tag {
     font-size: 0.9rem;
     color: #555; /* Grå tekst for mindre informasjon */
   }
@@ -82,4 +82,4 @@
   .card-link .rental-card-content {
     pointer-events: none; /* Hindre at barn (underkomponenter) i RentalCard blir klikkbare */
   }
-  
+
