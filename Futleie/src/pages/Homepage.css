@@ -13,6 +13,10 @@
   overflow-x: hidden; /* ✅ Prevent horizontal scrolling */
 }
 
+.section-title {
+  margin-left: 78px;
+}
+
 /* Hero Section */
 .hero {
   display: flex;
@@ -231,4 +235,13 @@
   .listing-card img {
     height: 140px;
   }
+}
+
+.cardGrid {
+  display: flex;
+  justify-content: center; /* Sentrerer annonsene */
+  flex-wrap: wrap; /* Sørger for at flere kort legges på flere linjer */
+  gap: 20px; /* Gir avstand mellom kortene */
+  width: 100%;
+  max-width: 1400px; /* Sørger for god layout */
 }
