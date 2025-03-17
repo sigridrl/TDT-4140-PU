@@ -10,7 +10,7 @@ interface RentalCardProps {
   description: string;
   price: number;
   location: string;
-  tag: string; 
+  tag?: string; 
   imageUrl?: string;
   createdAt: number | Timestamp; // Endre type til å inkludere Firebase.firestore.Timestamp
   ownerName: string;
