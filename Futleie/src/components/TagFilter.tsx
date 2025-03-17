@@ -28,7 +28,7 @@ const TagFilter: React.FC<TagFilterProps> = ({ availableTags, onSelectFilters })
 
   return (
     <div className="filter-container">
-      <h3>Filtrer etter kategori</h3>
+      <h3>Kategori</h3>
       <div className="tag-filters">
         {availableTags.map((tag) => (
           <label key={tag} className="radio-label">
