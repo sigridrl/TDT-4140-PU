@@ -85,7 +85,12 @@ const SearchPage = () => {
       <div className="cardGrid"> {/* Apply the cardGrid class here */}
         {results.length > 0 ? (
           results.map((rental, index) => (
-            <Link to={`/listing/${rental.id}`} key={index} className="rental-link">
+            <Link
+              to={`/listing/${rental.id}`}
+              key={index}
+              className="rental-link"
+              style={{ textDecoration: 'none', color: 'inherit' }} // Remove underline and inherit text color
+            >
               <RentalCard
                 title={rental.title}
                 description={rental.description}
