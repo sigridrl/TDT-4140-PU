@@ -127,12 +127,13 @@ const Homepage = () => {
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
-                    tag={rental.tag}
+                    tag={rental.tag || ""} // Use the correct property name 'tag'
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
                     ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
                     rentalRequest={false}
-                    isOwnerProfile={false} tag={""}                  />
+                    isOwnerProfile={false}
+                  />
                 </Link>
               ))}
             </div>
@@ -159,9 +160,9 @@ const Homepage = () => {
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
+                    tag={rental.tag || ""} // Use the correct property name 'tag'
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
-                    tag={Array.isArray(rental.tags) ? rental.tags.join(", ") : rental.tags || ""}
                     ownerName={
                       ownerNames[rental.ownerId]?.name || "Ukjent eier"
                     }

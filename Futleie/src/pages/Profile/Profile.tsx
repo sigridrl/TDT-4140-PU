@@ -20,7 +20,6 @@ import "../../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
   const [user] = useAuthState(getAuth()); // Use the auth hook to get user
-  const [picture, setPicture] = useState<string>("");
   const [bio, setBio] = useState<string>(""); // User's own bio
   const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
   const [ownerNames, setOwnerNames] = useState<{

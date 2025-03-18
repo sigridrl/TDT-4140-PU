@@ -66,9 +66,10 @@ const RentalPage = () => {
       <img src={rental.imageUrl} alt={rental.title} className="rental-image" />
 
       <div className="rental-actions">
-        <button className="btn btn-ghost">
+        <Link to={`/chat/${id}`} className="btn btn-ghost">
           <MessageCircle className="icon" /> Send melding
-        </button>
+        </Link>
+
         <button onClick={handleRentClick} className="btn btn-primary">
           <ShoppingBag className="icon" /> Lån
         </button>
