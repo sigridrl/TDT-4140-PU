@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "../services/firebase";
 import RentalCard from "../pages/RentalCard"; // Importer RentalCard-komponenten
@@ -8,7 +8,7 @@ import "./cardGrid.css"; // Importer cardGrid-styling
 
 // Definerer typen for leie i databasen, men bruker RentalType for å unngå konflikter
 interface Rental extends RentalType {
-  // ingen endringer i feltene, men det kan utvides om nødvendig
+  id: string; // Legg til id-feltet
 }
 
 const SearchPage = () => {
@@ -24,7 +24,10 @@ const SearchPage = () => {
     const fetchRentals = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        const allRentals: Rental[] = querySnapshot.docs.map(doc => doc.data() as Rental);
+        const allRentals: Rental[] = querySnapshot.docs.map(doc => ({
+          id: doc.id, // Sett id-feltet
+          ...doc.data()
+        })) as Rental[];
 
         // Filtrer resultatene basert på søketerm
         const filteredRentals = allRentals.filter((rental) =>
@@ -82,7 +85,8 @@ const SearchPage = () => {
       <div className="cardGrid"> {/* Apply the cardGrid class here */}
         {results.length > 0 ? (
           results.map((rental, index) => (
-            <RentalCard
+            <Link
+              to={`/listing/${rental.id}`}
               key={index}
               title={rental.title}
               description={rental.description}

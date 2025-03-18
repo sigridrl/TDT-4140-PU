@@ -127,6 +127,7 @@ const Homepage = () => {
                     description={rental.description}
                     price={rental.price}
                     location={rental.location}
+                    tag={rental.tag}
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
                     ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}

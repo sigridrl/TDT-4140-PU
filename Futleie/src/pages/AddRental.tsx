@@ -11,7 +11,7 @@ const AddRental = () => {
   const [price, setPrice] = useState("0");
   const [location, setLocation] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
+  const [tag, setTag] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const navigate = useNavigate();
@@ -27,8 +27,8 @@ const AddRental = () => {
   ];
   const [rentalRequest] = useState(false);
 
-  const handleTagChange = (tag: string) => {
-    setTags([tag]); // Tillater kun én valgt tag om gangen
+  const handleTagChange = (selectedTag: string) => {
+    setTag(prevTag => (prevTag === selectedTag ? "" : selectedTag)); // Fjern hvis samme tag klikkes igjen
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,7 +41,7 @@ const AddRental = () => {
       price: parseFloat(price),
       location,
       imageUrl,
-      tags,
+      tag,
       ownerId: user.uid,
       rentalRequest,
     };
@@ -96,22 +96,21 @@ const AddRental = () => {
         />
 
         <div>
-          <h3>Velg tags:</h3>
+          <h3>Velg en tag:</h3>
           <div className="checkbox-group">
-            {availableTags.map((t) => (
+            {availableTags.map(t => (
               <label key={t} className="checkbox-label">
                 <input
-                  type="checkbox" // velg checkbox eller radio
+                  type="checkbox" // Holder utseendet som checkbox
                   value={t}
-                  checked={tags.includes(t)}
+                  checked={tag === t} // Kun én kan være valgt
                   onChange={() => handleTagChange(t)}
                 />
-                <span>{t}</span>{" "}
-                {/* Sørger for at teksten er riktig justert */}
+                <span>{t}</span>
               </label>
             ))}
           </div>
-          <p>Valgte tags: {tags.join(", ")}</p>
+          <p>Valgt tag: {tag || "Ingen valgt"}</p>
         </div>
 
         {imageUrl && (

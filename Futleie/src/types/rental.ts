@@ -5,7 +5,7 @@ export type Rental = {
   price: number;
   location: string;
   imageUrl?: string;
-  tags?: string[];
+  tag?: string;
   createdAt: number;
   ownerId: string;
   rentalRequest: boolean

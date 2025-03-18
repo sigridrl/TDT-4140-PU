@@ -90,6 +90,7 @@ const RentalPage = () => {
         <p className="rental-price">{rental.price} NOK/dag</p>
         <p className="rental-description">{rental.description}</p>
         <p className="rental-location">📍 {rental.location}</p>
+        {rental.tag && <p className="tag">🏷️ {rental.tag}</p>}
       </div>
     </div>
   );

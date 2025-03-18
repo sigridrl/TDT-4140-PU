@@ -10,7 +10,6 @@ import {
 import { db } from "../../services/firebase";
 import RentalCard from "../../pages/RentalCard"; // Import RentalCard component
 import { Rental } from "../../types/rental"; // Import the Rental type
-import { useNavigate } from "react-router-dom";
 import { getAuth } from "firebase/auth"; // For getting the logged-in user
 import { useAuthState } from "react-firebase-hooks/auth"; // Hook for user auth state
 import TopBarEffect from "../../components/topBar"; // Import TopBar component
@@ -29,7 +28,7 @@ const ProfilePage: React.FC = () => {
   }>({}); // Object to store owner info
   const [username, setUsername] = useState<string>("Ukjent bruker");
   const [loading, setLoading] = useState(true); // Loading state
-  const navigate = useNavigate();
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -57,7 +56,7 @@ const ProfilePage: React.FC = () => {
         if (userDoc.exists()) {
           const userData = userDoc.data();
           setBio(userData.bio || "Ingen bio tilgjengelig");
-          setPicture(user?.photoURL || "/default-avatar.png");
+          setUsername(userData.userName ? `@${userData.userName}` : "Ingen brukernavn tilgjengelig");
         }
 
         // Fetch names and phone numbers for rental owners
@@ -95,16 +94,19 @@ const ProfilePage: React.FC = () => {
     <div className="ProfilePage">
       <TopBarEffect>
         <div className="topBarProfile">
-          <img
-            src={picture || "/default-avatar.png"}
-            alt="Profile"
-            className="picture"
-          />
-          <h1 className="info">Velkommen til profilen din!</h1>
-          <div className="h2-container">
-            {/* Display the user's bio */}
-            <h2 className="bio">{bio}</h2>
-            <button onClick={() => navigate("/settings")}>Rediger bio</button>
+          {/* Flex-container for bildet og navn/bio */}
+          <div className="profileHeader">
+            <img src={user?.photoURL || "/default-avatar.png"} alt="Profile" className="picture" />
+
+            <div className="container1">
+              <h2 className="name">{user?.displayName || "Ukjent bruker"}</h2>
+              <p className="bio">{bio}</p>
+            </div>
+          </div>
+
+          {/* Brukernavn plassert under bildet */}
+          <div className="container2">
+            <h1 className="username">{username || "Ukjent bruker"}</h1>
           </div>
         </div>
       </TopBarEffect>

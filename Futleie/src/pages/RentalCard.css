@@ -39,7 +39,7 @@
     font-weight: bold;
   }
   
-  .location, .owner, .createdAt {
+  .location, .owner, .createdAt, .tag {
     font-size: 0.9rem;
     color: #555; /* Grå tekst for mindre informasjon */
   }
