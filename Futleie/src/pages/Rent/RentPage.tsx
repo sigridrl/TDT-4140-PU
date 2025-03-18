@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import RentalCard from "../RentalCard";
 import "./rentpage.css"; // Adjusted the path to the CSS file
 import { db } from "../../services/firebase";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { arrayUnion, doc, getDoc, updateDoc } from "firebase/firestore";
 
 const RentPage = () => {
+  const navigate = useNavigate();
   const location = useLocation();
   const rental = location.state?.rental;
   const [ownerName, setOwnerName] = useState(
     location.state?.ownerName || "Ukjent eier"
   );
-  //const [rentalRequest, setRentalRequest] = useState(false);
-  const [showPopup, setShowPopup] = useState(false); // Ny state for popup
 
   useEffect(() => {
     const fetchOwnerName = async () => {
@@ -31,19 +30,27 @@ const RentPage = () => {
 
   const handleSubmit = async (e: { preventDefault: () => void }) => {
     e.preventDefault();
-    //setRentalRequest(true); // Sett leieforespørsel til true
-
-    // Oppdater rentalRequest i Firestore
-    if (rental && rental.id) {
-      const rentalDoc = doc(db, "rentals", rental.id);
-      await updateDoc(rentalDoc, { rentalRequest: true });
-      setShowPopup(true); // Vis popup
+  
+    if (rental && rental.id && rental.ownerId) {
+      try {
+        const rentalDoc = doc(db, "rentals", rental.id);
+        const ownerDoc = doc(db, "users", rental.ownerId);
+  
+        // Update the rental request status
+        await updateDoc(rentalDoc, { rentalRequest: true });
+  
+        // Add a notification for the owner
+        await updateDoc(ownerDoc, {
+          notifications: arrayUnion(`Du har mottatt en leieforespørsel for ${rental.title}.`)
+        });
+  
+        navigate(`/`); // Navigate to the homepage after updating
+      } catch (error) {
+        console.error("Error updating rental request or sending notification:", error);
+      }
     }
   };
-
-  const handleClosePopup = () => {
-    setShowPopup(false); // Lukk popup
-  };
+  
 
   if (!rental) {
     return <div className="error">Rental data not found.</div>;
@@ -53,9 +60,16 @@ const RentPage = () => {
     <div className="rent-page-outer">
       <div className="rent-container">
         <h2>Er du sikker på at du vil leie dette utleieobjektet?</h2>
-        <button onClick={handleSubmit} className="submit-btn">
+        <Link 
+          to="/" 
+          className="submit-btn" 
+          onClick={(e) => {
+            handleSubmit(e);
+          }}
+        >
           Ja jeg er sikker
-        </button>
+      </Link>
+
       </div>
       <div className="rental-card-container">
         <RentalCard
@@ -70,14 +84,6 @@ const RentPage = () => {
           isOwnerProfile={false}
         />
       </div>
-      {showPopup && (
-        <div className="popup">
-          <div className="popup-content">
-            <p>Meldingen har blitt sendt!</p>
-            <button onClick={handleClosePopup}>Lukk</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
