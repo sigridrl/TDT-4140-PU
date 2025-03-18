@@ -98,15 +98,15 @@ const AddRental = () => {
         <div>
           <h3>Velg tags:</h3>
           <div className="checkbox-group">
-            {availableTags.map((tag) => (
-              <label key={tag} className="checkbox-label">
+            {availableTags.map((t) => (
+              <label key={t} className="checkbox-label">
                 <input
                   type="checkbox" // velg checkbox eller radio
-                  value={tag}
-                  checked={tags.includes(tag)}
-                  onChange={() => handleTagChange(tag)}
+                  value={t}
+                  checked={tags.includes(t)}
+                  onChange={() => handleTagChange(t)}
                 />
-                <span>{tag}</span>{" "}
+                <span>{t}</span>{" "}
                 {/* Sørger for at teksten er riktig justert */}
               </label>
             ))}

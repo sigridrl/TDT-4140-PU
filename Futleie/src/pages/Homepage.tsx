@@ -129,12 +129,9 @@ const Homepage = () => {
                     location={rental.location}
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
-                    ownerName={
-                      ownerNames[rental.ownerId]?.name || "Ukjent eier"
-                    }
+                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
                     rentalRequest={false}
-                    isOwnerProfile={false}
-                  />
+                    isOwnerProfile={false} tag={""}                  />
                 </Link>
               ))}
             </div>
@@ -163,6 +160,7 @@ const Homepage = () => {
                     location={rental.location}
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
+                    tag={Array.isArray(rental.tags) ? rental.tags.join(", ") : rental.tags || ""}
                     ownerName={
                       ownerNames[rental.ownerId]?.name || "Ukjent eier"
                     }

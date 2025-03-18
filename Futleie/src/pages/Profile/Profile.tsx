@@ -27,6 +27,7 @@ const ProfilePage: React.FC = () => {
   const [ownerNames, setOwnerNames] = useState<{
     [key: string]: { name: string; phoneNumber: string };
   }>({}); // Object to store owner info
+  const [username, setUsername] = useState<string>("Ukjent bruker");
   const [loading, setLoading] = useState(true); // Loading state
   const navigate = useNavigate();
 
@@ -130,16 +131,11 @@ const ProfilePage: React.FC = () => {
                     location={rental.location}
                     imageUrl={rental.imageUrl}
                     createdAt={rental.createdAt}
-                    ownerName={
-                      ownerNames[rental.ownerId]
-                        ? `${ownerNames[rental.ownerId].name} (Tlf: ${
-                            ownerNames[rental.ownerId].phoneNumber
-                          })`
-                        : "Ukjent eier"
-                    }
+                    ownerName={ownerNames[rental.ownerId]
+                      ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
+                      : "Ukjent eier"}
                     rentalRequest={rental.rentalRequest}
-                    isOwnerProfile={true}
-                  />
+                    isOwnerProfile={true} tag={""}                  />
                 </Link>
               ))
             ) : (

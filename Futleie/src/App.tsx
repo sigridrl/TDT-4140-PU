@@ -120,6 +120,8 @@ const App = () => {
         <Route path="/edit/:id" element={<EditRental />} />
         <Route path="/bid/:id" element={<BidPage />} />
         <Route path="/rent/:id" element={<RentPage />} />
+        <Route path="/chat/:rentalID" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
+
       </Routes>
     </div>
   );
