@@ -11,7 +11,7 @@ import { db } from "../../services/firebase";
 import RentalCard from "../../pages/RentalCard"; // Import RentalCard component
 import { Rental } from "../../types/rental"; // Import the Rental type
 import { getAuth } from "firebase/auth"; // For getting the logged-in user
-import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
+import { useAuthState } from "react-firebase-hooks/auth"; // Hook for user auth state
 import TopBarEffect from "../../components/topBar"; // Import TopBar component
 import { Link } from "react-router-dom"; // Import Link for navigation
 import "./profile.css";
@@ -19,11 +19,13 @@ import "../cardGrid.css"; // Import cardGrid.css for styling the grid
 import "../../components/topBar.css";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(getAuth());  // Use the auth hook to get user
-  const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({}); // Object to store owner info
-  const [username, setUsername] = useState<string>("Ukjent bruker");
+  const [user] = useAuthState(getAuth()); // Use the auth hook to get user
   const [bio, setBio] = useState<string>(""); // User's own bio
+  const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
+  const [ownerNames, setOwnerNames] = useState<{
+    [key: string]: { name: string; phoneNumber: string };
+  }>({}); // Object to store owner info
+  const [username, setUsername] = useState<string>("Ukjent bruker");
   const [loading, setLoading] = useState(true); // Loading state
 
 
@@ -56,12 +58,13 @@ const ProfilePage: React.FC = () => {
           setUsername(userData.userName ? `@${userData.userName}` : "Ingen brukernavn tilgjengelig");
         }
 
-
         // Fetch names and phone numbers for rental owners
-        const ownerIds = rentalsData.map(rental => rental.ownerId);
+        const ownerIds = rentalsData.map((rental) => rental.ownerId);
         const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
 
-        const usersData: { [key: string]: { name: string; phoneNumber: string } } = {};
+        const usersData: {
+          [key: string]: { name: string; phoneNumber: string };
+        } = {};
 
         for (const ownerId of uniqueOwnerIds) {
           const userRef = doc(db, "users", ownerId);
@@ -119,7 +122,8 @@ const ProfilePage: React.FC = () => {
               rentals.map((rental) => (
                 <Link
                   to={`/listing/${rental.id}`}
-                  key={rental.id} className="card-link"
+                  key={rental.id}
+                  className="card-link"
                 >
                   <RentalCard
                     title={rental.title}
@@ -130,9 +134,9 @@ const ProfilePage: React.FC = () => {
                     createdAt={rental.createdAt}
                     ownerName={ownerNames[rental.ownerId]
                       ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                      : "Ukjent eier"
-                    }
-                  />
+                      : "Ukjent eier"}
+                    rentalRequest={rental.rentalRequest}
+                    isOwnerProfile={true} tag={""}                  />
                 </Link>
               ))
             ) : (

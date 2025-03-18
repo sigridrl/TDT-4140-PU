@@ -12,4 +12,5 @@ export interface User {
     bio: string;
     isAdmin: boolean;
     recentSearches: string[];
+    notifications: string[];
   }

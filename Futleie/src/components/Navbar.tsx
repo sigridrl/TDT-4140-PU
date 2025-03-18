@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
 import { doc, updateDoc, getDoc } from "firebase/firestore";
 import { onAuthStateChanged, User } from "firebase/auth";
@@ -9,6 +9,9 @@ import "./Navbar.css";
 const Navbar = () => {
   const [user, setUser] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [notifications, setNotifications] = useState<string[]>([]); // State for notifications
+  const [showNotifications, setShowNotifications] = useState(false); // State for popup visibility
+  const notificationsRef = useRef<HTMLDivElement>(null); // Ref for the notifications popup
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,6 +20,51 @@ const Navbar = () => {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+        setShowNotifications(false); // Close popup when clicking outside
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchNotifications = async () => {
+    if (user) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userDoc = await getDoc(userRef);
+        if (userDoc.exists()) {
+          setNotifications(userDoc.data().notifications || []);
+        }
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      }
+    }
+  };
+
+  const toggleNotifications = () => {
+    if (!showNotifications) {
+      fetchNotifications(); // Fetch notifications when opening the popup
+    }
+    setShowNotifications((prev) => !prev);
+  };
+
+  const deleteNotification = async (index: number) => {
+    if (user) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const updatedNotifications = [...notifications];
+        updatedNotifications.splice(index, 1); // Remove the notification at the given index
+        await updateDoc(userRef, { notifications: updatedNotifications });
+        setNotifications(updatedNotifications); // Update the UI
+      } catch (error) {
+        console.error("Error deleting notification:", error);
+      }
+    }
+  };
 
   const handleSearch = async () => {
     if (!searchTerm.trim()) return; // Hindrer søk hvis feltet er tomt
@@ -84,9 +132,30 @@ const Navbar = () => {
           <Link to="/settings" className="icon-btn">
             <Settings size={24} />
           </Link>
-          <button className="icon-btn">
+          <button className="icon-btn" onClick={toggleNotifications}>
             <Bell size={24} />
           </button>
+          {showNotifications && (
+            <div className="notifications-popup" ref={notificationsRef}>
+              {notifications.length > 0 ? (
+                <ul>
+                  {notifications.map((notification, index) => (
+                    <li key={index} className="notification-item">
+                      <span>{notification}</span>
+                      <button
+                        className="delete-notification-btn"
+                        onClick={() => deleteNotification(index)}
+                      >
+                        X
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Ingen varslinger</p>
+              )}
+            </div>
+          )}
           {/* Profilbilde og navn */}
           <div className="profile">
             <Link to="/profile">

@@ -15,7 +15,17 @@ const AddRental = () => {
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const navigate = useNavigate();
-  const availableTags = ["Bygg & verktøy", "Sport & fritid", "Hjem & hage", "Film & foto", "Elektronikk", "Kjøretøy", "Fest" , "Annet"];
+  const availableTags = [
+    "Bygg & verktøy",
+    "Sport & fritid",
+    "Hjem & hage",
+    "Film & foto",
+    "Elektronikk",
+    "Kjøretøy",
+    "Fest",
+    "Annet",
+  ];
+  const [rentalRequest] = useState(false);
 
   const handleTagChange = (selectedTag: string) => {
     setTag(prevTag => (prevTag === selectedTag ? "" : selectedTag)); // Fjern hvis samme tag klikkes igjen
@@ -33,6 +43,7 @@ const AddRental = () => {
       imageUrl,
       tag,
       ownerId: user.uid,
+      rentalRequest,
     };
 
     setLoading(true);
@@ -83,7 +94,7 @@ const AddRental = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        
+
         <div>
           <h3>Velg en tag:</h3>
           <div className="checkbox-group">
@@ -102,7 +113,9 @@ const AddRental = () => {
           <p>Valgt tag: {tag || "Ingen valgt"}</p>
         </div>
 
-        {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
+        {imageUrl && (
+          <img src={imageUrl} alt="Preview" className="image-preview" />
+        )}
         <button type="submit" disabled={loading}>
           {loading ? "Legger ut..." : "Legg ut"}
         </button>
