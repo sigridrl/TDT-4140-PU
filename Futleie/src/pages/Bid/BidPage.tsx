@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import RentalCard from "../RentalCard";
 import "./bidpage.css";
-import { db, auth } from "../../services/firebase";
+import { db } from "../../services/firebase";
 import { doc, getDoc } from "firebase/firestore";
 
 const BidPage = () => {
@@ -12,7 +12,6 @@ const BidPage = () => {
   const [ownerName, setOwnerName] = useState(
     location.state?.ownerName || "Ukjent eier"
   );
-  const [createdAt, setCreatedAt] = useState(location.state?.createdAt);
 
   useEffect(() => {
     const fetchOwnerName = async () => {
