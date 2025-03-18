@@ -10,7 +10,9 @@ import { Link } from "react-router-dom";
 const Homepage = () => {
   const [matchingRentals, setMatchingRentals] = useState<Rental[]>([]);
   const [recentRentals, setRecentRentals] = useState<Rental[]>([]);
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string } }>({});
+  const [ownerNames, setOwnerNames] = useState<{
+    [key: string]: { name: string; phoneNumber: string };
+  }>({});
   const [loading, setLoading] = useState(true);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
@@ -23,7 +25,9 @@ const Homepage = () => {
         // 🔹 Hent brukerens siste søk
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
-        let searches: string[] = userSnap.exists() ? userSnap.data().recentSearches || [] : [];
+        let searches: string[] = userSnap.exists()
+          ? userSnap.data().recentSearches || []
+          : [];
         setRecentSearches(searches);
 
         // 🔹 Hent alle annonser
@@ -38,10 +42,11 @@ const Homepage = () => {
         let recent: Rental[] = [];
 
         rentalsData.forEach((rental) => {
-          const matchesSearch = searches.some((search) =>
-            rental.title.toLowerCase().includes(search.toLowerCase()) ||
-            rental.description.toLowerCase().includes(search.toLowerCase()) ||
-            rental.location.toLowerCase().includes(search.toLowerCase())
+          const matchesSearch = searches.some(
+            (search) =>
+              rental.title.toLowerCase().includes(search.toLowerCase()) ||
+              rental.description.toLowerCase().includes(search.toLowerCase()) ||
+              rental.location.toLowerCase().includes(search.toLowerCase())
           );
 
           if (matchesSearch) {
@@ -59,18 +64,38 @@ const Homepage = () => {
         setRecentRentals(recent);
 
         // 🔹 Hent eierdata parallelt for bedre ytelse
-        const ownerIds = Array.from(new Set(rentalsData.map((rental) => rental.ownerId)));
+        const ownerIds = Array.from(
+          new Set(rentalsData.map((rental) => rental.ownerId))
+        );
         const ownerData = await Promise.all(
           ownerIds.map(async (ownerId) => {
             const userRef = doc(db, "users", ownerId);
             const userDoc = await getDoc(userRef);
             return userDoc.exists()
-              ? { id: ownerId, name: `${userDoc.data().firstName} ${userDoc.data().lastName}`, phoneNumber: userDoc.data().phoneNumber || "Ukjent nummer" }
-              : { id: ownerId, name: "Ukjent eier", phoneNumber: "Ukjent nummer" };
+              ? {
+                  id: ownerId,
+                  name: `${userDoc.data().firstName} ${
+                    userDoc.data().lastName
+                  }`,
+                  phoneNumber: userDoc.data().phoneNumber || "Ukjent nummer",
+                }
+              : {
+                  id: ownerId,
+                  name: "Ukjent eier",
+                  phoneNumber: "Ukjent nummer",
+                };
           })
         );
 
-        setOwnerNames(ownerData.reduce((acc, owner) => ({ ...acc, [owner.id]: { name: owner.name, phoneNumber: owner.phoneNumber } }), {}));
+        setOwnerNames(
+          ownerData.reduce(
+            (acc, owner) => ({
+              ...acc,
+              [owner.id]: { name: owner.name, phoneNumber: owner.phoneNumber },
+            }),
+            {}
+          )
+        );
       } catch (error) {
         console.error("Feil ved henting av annonser:", error);
       } finally {
@@ -92,7 +117,11 @@ const Homepage = () => {
           ) : (
             <div className="cardGrid">
               {matchingRentals.map((rental) => (
-                <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                <Link
+                  to={`/listing/${rental.id}`}
+                  key={rental.id}
+                  className="card-link"
+                >
                   <RentalCard
                     title={rental.title}
                     description={rental.description}
@@ -100,7 +129,11 @@ const Homepage = () => {
                     location={rental.location}
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
-                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
+                    ownerName={
+                      ownerNames[rental.ownerId]?.name || "Ukjent eier"
+                    }
+                    rentalRequest={false}
+                    isOwnerProfile={false}
                   />
                 </Link>
               ))}
@@ -118,7 +151,11 @@ const Homepage = () => {
           <div className="cardGrid">
             {recentRentals.length > 0 ? (
               recentRentals.map((rental) => (
-                <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                <Link
+                  to={`/listing/${rental.id}`}
+                  key={rental.id}
+                  className="card-link"
+                >
                   <RentalCard
                     title={rental.title}
                     description={rental.description}
@@ -126,7 +163,11 @@ const Homepage = () => {
                     location={rental.location}
                     imageUrl={rental.imageUrl || "/default-image.jpg"}
                     createdAt={rental.createdAt}
-                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
+                    ownerName={
+                      ownerNames[rental.ownerId]?.name || "Ukjent eier"
+                    }
+                    rentalRequest={false}
+                    isOwnerProfile={false}
                   />
                 </Link>
               ))

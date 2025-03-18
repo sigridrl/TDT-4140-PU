@@ -15,7 +15,17 @@ const AddRental = () => {
   const [loading, setLoading] = useState(false);
   const [user] = useAuthState(auth);
   const navigate = useNavigate();
-  const availableTags = ["Bygg & verktøy", "Sport & fritid", "Hjem & hage", "Film & foto", "Elektronikk", "Kjøretøy", "Fest" , "Annet"];
+  const availableTags = [
+    "Bygg & verktøy",
+    "Sport & fritid",
+    "Hjem & hage",
+    "Film & foto",
+    "Elektronikk",
+    "Kjøretøy",
+    "Fest",
+    "Annet",
+  ];
+  const [rentalRequest] = useState(false);
 
   const handleTagChange = (tag: string) => {
     setTags([tag]); // Tillater kun én valgt tag om gangen
@@ -33,6 +43,7 @@ const AddRental = () => {
       imageUrl,
       tags,
       ownerId: user.uid,
+      rentalRequest,
     };
 
     setLoading(true);
@@ -83,11 +94,11 @@ const AddRental = () => {
           value={imageUrl}
           onChange={(e) => setImageUrl(e.target.value)}
         />
-        
+
         <div>
           <h3>Velg tags:</h3>
           <div className="checkbox-group">
-            {availableTags.map(tag => (
+            {availableTags.map((tag) => (
               <label key={tag} className="checkbox-label">
                 <input
                   type="checkbox" // velg checkbox eller radio
@@ -95,14 +106,17 @@ const AddRental = () => {
                   checked={tags.includes(tag)}
                   onChange={() => handleTagChange(tag)}
                 />
-                <span>{tag}</span> {/* Sørger for at teksten er riktig justert */}
+                <span>{tag}</span>{" "}
+                {/* Sørger for at teksten er riktig justert */}
               </label>
             ))}
           </div>
           <p>Valgte tags: {tags.join(", ")}</p>
         </div>
 
-        {imageUrl && <img src={imageUrl} alt="Preview" className="image-preview" />}
+        {imageUrl && (
+          <img src={imageUrl} alt="Preview" className="image-preview" />
+        )}
         <button type="submit" disabled={loading}>
           {loading ? "Legger ut..." : "Legg ut"}
         </button>

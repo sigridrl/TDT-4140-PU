@@ -11,7 +11,8 @@ const RentPage = () => {
   const [ownerName, setOwnerName] = useState(
     location.state?.ownerName || "Ukjent eier"
   );
-  const [rentalRequest, setRentalRequest] = useState(false);
+  //const [rentalRequest, setRentalRequest] = useState(false);
+  const [showPopup, setShowPopup] = useState(false); // Ny state for popup
 
   useEffect(() => {
     const fetchOwnerName = async () => {
@@ -30,13 +31,18 @@ const RentPage = () => {
 
   const handleSubmit = async (e: { preventDefault: () => void }) => {
     e.preventDefault();
-    setRentalRequest(true); // Sett leieforespørsel til true
+    //setRentalRequest(true); // Sett leieforespørsel til true
 
     // Oppdater rentalRequest i Firestore
     if (rental && rental.id) {
       const rentalDoc = doc(db, "rentals", rental.id);
       await updateDoc(rentalDoc, { rentalRequest: true });
+      setShowPopup(true); // Vis popup
     }
+  };
+
+  const handleClosePopup = () => {
+    setShowPopup(false); // Lukk popup
   };
 
   if (!rental) {
@@ -64,6 +70,14 @@ const RentPage = () => {
           isOwnerProfile={false}
         />
       </div>
+      {showPopup && (
+        <div className="popup">
+          <div className="popup-content">
+            <p>Meldingen har blitt sendt!</p>
+            <button onClick={handleClosePopup}>Lukk</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
