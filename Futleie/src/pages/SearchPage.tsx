@@ -92,9 +92,7 @@ const SearchPage = () => {
               createdAt={rental.createdAt} // Bruk den direkte, som et tidsstempel
               ownerName={ownerNames[rental.ownerId]
                 ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                : "Ukjent eier"
-              }
-            />
+                : "Ukjent eier"} rentalRequest={false} isOwnerProfile={false}            />
           ))
         ) : (
           <p>Ingenting funnet for dette søket.</p>
