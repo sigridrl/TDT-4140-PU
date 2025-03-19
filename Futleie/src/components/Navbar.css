@@ -233,3 +233,15 @@
 .login-btn:hover {
   background-color: #0056b3;
 }
+
+.notification-dot {
+  position: absolute;
+  top: 8px; /* Adjust position relative to the bell icon */
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  background-color: yellow;
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+}

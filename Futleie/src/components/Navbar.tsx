@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
-import { doc, updateDoc, getDoc, query, collection, where, getDocs } from "firebase/firestore"; // Added necessary imports
+import { doc, updateDoc, getDoc, onSnapshot, query, collection, where, getDocs } from "firebase/firestore"; // Added onSnapshot for real-time updates
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
@@ -15,11 +15,27 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
     });
-    return () => unsubscribe();
+    return () => unsubscribeAuth();
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      const userRef = doc(db, "users", user.uid);
+
+      // Real-time listener for notifications
+      const unsubscribeNotifications = onSnapshot(userRef, (docSnapshot) => {
+        if (docSnapshot.exists()) {
+          const notificationsData = docSnapshot.data().notifications || [];
+          setNotifications(notificationsData);
+        }
+      });
+
+      return () => unsubscribeNotifications();
+    }
+  }, [user]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -31,26 +47,7 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const fetchNotifications = async () => {
-    if (user) {
-      try {
-        const userRef = doc(db, "users", user.uid);
-        const userDoc = await getDoc(userRef);
-        if (userDoc.exists()) {
-          const notificationsData = userDoc.data().notifications || [];
-          console.log("Fetched notifications from database:", notificationsData); // Debugging log
-          setNotifications(notificationsData);
-        }
-      } catch (error) {
-        console.error("Error fetching notifications:", error);
-      }
-    }
-  };
-
   const toggleNotifications = () => {
-    if (!showNotifications) {
-      fetchNotifications(); // Fetch notifications when opening the popup
-    }
     setShowNotifications((prev) => !prev);
   };
 
@@ -217,6 +214,7 @@ const Navbar = () => {
           </Link>
           <button className="icon-btn" onClick={toggleNotifications}>
             <Bell size={24} />
+            {notifications.length > 0 && <span className="notification-dot"></span>} {/* Yellow dot */}
           </button>
           {showNotifications && (
             <div className="notifications-popup" ref={notificationsRef}>
