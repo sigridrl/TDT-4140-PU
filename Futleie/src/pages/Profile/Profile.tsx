@@ -8,25 +8,25 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "../../services/firebase";
-import RentalCard from "../../pages/RentalCard"; 
-import { Rental } from "../../types/rental"; 
-import { getAuth } from "firebase/auth"; 
-import { useAuthState } from 'react-firebase-hooks/auth'; 
-import TopBarEffect from "../../components/topBar"; 
-import { Link } from "react-router-dom"; 
+import RentalCard from "../../pages/RentalCard";
+import { Rental } from "../../types/rental";
+import { getAuth } from "firebase/auth";
+import { useAuthState } from 'react-firebase-hooks/auth';
+import TopBarEffect from "../../components/topBar";
+import { Link } from "react-router-dom";
 import "./profile.css";
-import "../cardGrid.css"; 
+import "../cardGrid.css";
 import "../../components/topBar.css";
+import { Review } from "../../types/review";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(getAuth());  
-  const [rentals, setRentals] = useState<Rental[]>([]); 
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({}); 
+  const [user] = useAuthState(getAuth());
+  const [rentals, setRentals] = useState<Rental[]>([]);
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({});
   const [username, setUsername] = useState<string>("Ukjent bruker");
-  const [bio, setBio] = useState<string>(""); 
-  const [loading, setLoading] = useState(true); 
-  const [averageRating, setAverageRating] = useState<number | null>(null);
-  const [reviewCount, setReviewCount] = useState<number>(0);
+  const [bio, setBio] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
 
   useEffect(() => {
@@ -79,28 +79,39 @@ const ProfilePage: React.FC = () => {
         setOwnerNames(usersData); // Oppdaterer state med eier-informasjon
       } catch (error) {
         console.error("Feil ved henting av data:", error);
+
+      } finally {
+        setLoading(false);
       }
+    };
+
+    fetchData();
+  }, [user]);
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      if (!user) return;
+
+      setLoading(true);
 
       try {
-        // Hente anmeldelser for brukeren
-        const reviewsQuery = query(collection(db, "reviews"), where("reviewedUserId", "==", user.uid));
-        const reviewsSnapshot = await getDocs(reviewsQuery);
+        const reviewsRef = collection(db, "reviews"); // Sjekk at collection-navnet er riktig
+        const q = query(reviewsRef, where("reviewedUserId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
 
-        let totalRating = 0;
-        let count = 0;
-
-        reviewsSnapshot.forEach((doc) => {
-          totalRating += doc.data().rating;
-          count++;
-        });
-
-        if (count > 0) {
-          setAverageRating(totalRating / count);
-          setReviewCount(count);
-        } else {
-          setAverageRating(null);
-          setReviewCount(0);
+        if (querySnapshot.empty) {
+          console.log("Ingen anmeldelser funnet for brukeren.");
+          setReviews([]);
+          return;
         }
+
+        const fetchedReviews: Review[] = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Review),
+        }));
+
+        console.log("Antall reviews hentet:", fetchedReviews.length);
+        setReviews(fetchedReviews);
       } catch (error) {
         console.error("Feil ved henting av anmeldelser:", error);
       } finally {
@@ -108,9 +119,19 @@ const ProfilePage: React.FC = () => {
       }
     };
 
-    fetchData();
-  }, [user]); 
+    fetchReviews();
+  }, [user]);
 
+  useEffect(() => {
+    console.log("Brukerens ID:", user?.uid);
+  }, [user]);
+
+  // Beregn gjennomsnittlig vurdering
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : null;
+
+  const reviewCount = reviews.length;
 
   return (
     <div className="ProfilePage">
@@ -125,7 +146,6 @@ const ProfilePage: React.FC = () => {
               <h2 className="name">{user?.displayName || "Ukjent bruker"}</h2>
               <p className="bio">{bio}</p>
             </div>
-
             {/* Vurderinger */}
             <div className="reviewsContainer">
               <h3 className="reviewTitle">Vurderinger</h3>
