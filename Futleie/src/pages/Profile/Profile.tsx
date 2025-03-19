@@ -27,6 +27,11 @@ const ProfilePage: React.FC = () => {
   const [bio, setBio] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [showReviewsPopup, setShowReviewsPopup] = useState(false);
+
+  const toggleReviewsPopup = () => {
+    setShowReviewsPopup((prev) => !prev);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -136,6 +141,9 @@ const ProfilePage: React.FC = () => {
                   ? `⭐ ${averageRating.toFixed(1)} (${reviewCount} vurderinger)`
                   : "Ingen vurderinger enda"}
               </p>
+              <button className="reviews-btn" onClick={toggleReviewsPopup}>
+                Les vurderinger
+              </button>
             </div>
           </div>
           <div className="container2">
@@ -143,6 +151,29 @@ const ProfilePage: React.FC = () => {
           </div>
         </div>
       </TopBarEffect>
+
+      {showReviewsPopup && (
+        <div className="reviews-popup">
+          <div className="reviews-popup-content">
+            <button className="close-popup-btn" onClick={toggleReviewsPopup}>
+              ✖
+            </button>
+            <h3>Vurderinger</h3>
+            {reviews.length > 0 ? (
+              <ul className="reviews-list">
+                {reviews.map((review, index) => (
+                  <li key={index} className="review-item">
+                    <p className="review-rating">⭐ {review.rating}</p>
+                    <p className="review-text">{review.reviewText}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Ingen vurderinger funnet.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       <section className="recent-listings">
         <h2>Mine annonser</h2>
