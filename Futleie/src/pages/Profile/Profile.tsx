@@ -28,28 +28,21 @@ const ProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [reviews, setReviews] = useState<Review[]>([]);
 
-
   useEffect(() => {
     const fetchData = async () => {
-      if (!user) return; // Exit if user is not logged in
+      if (!user) return;
 
       try {
-        // Hente utleieannonser for brukeren
-        const q = query(
-          collection(db, "rentals"),
-          where("ownerId", "==", user.uid)
-        );
+        const q = query(collection(db, "rentals"), where("ownerId", "==", user.uid));
         const querySnapshot = await getDocs(q);
         const rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Rental[];
 
-        // Sortere annonser etter createdAt (nyeste først)
         rentalsData.sort((a, b) => b.createdAt - a.createdAt);
         setRentals(rentalsData);
 
-        // Hente bio og brukernavn for brukeren
         const userRef = doc(db, "users", user.uid);
         const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
@@ -58,7 +51,6 @@ const ProfilePage: React.FC = () => {
           setUsername(userData.userName ? `@${userData.userName}` : "Ingen brukernavn tilgjengelig");
         }
 
-        // Hente navn og telefonnummer for eiere av utleieannonser
         const ownerIds = rentalsData.map((rental) => rental.ownerId);
         const uniqueOwnerIds = Array.from(new Set(ownerIds));
 
@@ -76,10 +68,9 @@ const ProfilePage: React.FC = () => {
           }
         }
 
-        setOwnerNames(usersData); // Oppdaterer state med eier-informasjon
+        setOwnerNames(usersData);
       } catch (error) {
         console.error("Feil ved henting av data:", error);
-
       } finally {
         setLoading(false);
       }
@@ -95,12 +86,11 @@ const ProfilePage: React.FC = () => {
       setLoading(true);
 
       try {
-        const reviewsRef = collection(db, "reviews"); // Sjekk at collection-navnet er riktig
+        const reviewsRef = collection(db, "reviewes");
         const q = query(reviewsRef, where("reviewedUserId", "==", user.uid));
         const querySnapshot = await getDocs(q);
 
         if (querySnapshot.empty) {
-          console.log("Ingen anmeldelser funnet for brukeren.");
           setReviews([]);
           return;
         }
@@ -110,7 +100,6 @@ const ProfilePage: React.FC = () => {
           ...(doc.data() as Review),
         }));
 
-        console.log("Antall reviews hentet:", fetchedReviews.length);
         setReviews(fetchedReviews);
       } catch (error) {
         console.error("Feil ved henting av anmeldelser:", error);
@@ -119,14 +108,11 @@ const ProfilePage: React.FC = () => {
       }
     };
 
-    fetchReviews();
+    if (user) {
+      fetchReviews();
+    }
   }, [user]);
 
-  useEffect(() => {
-    console.log("Brukerens ID:", user?.uid);
-  }, [user]);
-
-  // Beregn gjennomsnittlig vurdering
   const averageRating = reviews.length
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : null;
@@ -138,15 +124,11 @@ const ProfilePage: React.FC = () => {
       <TopBarEffect>
         <div className="topBarProfile">
           <div className="profileHeader">
-            {/* Profilbilde */}
             <img src={user?.photoURL || "/default-avatar.png"} alt="Profile" className="picture" />
-
-            {/* Navn og bio */}
             <div className="container1">
               <h2 className="name">{user?.displayName || "Ukjent bruker"}</h2>
               <p className="bio">{bio}</p>
             </div>
-            {/* Vurderinger */}
             <div className="reviewsContainer">
               <h3 className="reviewTitle">Vurderinger</h3>
               <p className="reviewText">
@@ -156,8 +138,6 @@ const ProfilePage: React.FC = () => {
               </p>
             </div>
           </div>
-
-          {/* Brukernavn under bildet */}
           <div className="container2">
             <h1 className="username">{username || "Ukjent bruker"}</h1>
           </div>
@@ -171,7 +151,6 @@ const ProfilePage: React.FC = () => {
         ) : (
           <div className="cardGrid">
             {" "}
-            {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
