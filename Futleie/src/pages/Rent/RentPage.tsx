@@ -64,8 +64,16 @@ const RentPage = () => {
           ? `${renterDoc.data().firstName} ${renterDoc.data().lastName}`
           : "Ukjent bruker";
 
-        // Create the notification
-        const notificationMessage = `${renterFullName} ønsker å leie "${rental.title}" fra ${startDate.toLocaleDateString()} til ${endDate.toLocaleDateString()} for ${rental.price} kr per dag (totalt ${totalPrice} kr).`;
+        // Create the notification with a flag for original requests
+        const notificationMessage = JSON.stringify({
+          type: "request", // Flag to indicate this is an original request
+          renterFullName,
+          rentalTitle: rental.title,
+          startDate: startDate.toLocaleDateString(),
+          endDate: endDate.toLocaleDateString(),
+          price: rental.price,
+          totalPrice, // Include total price
+        });
         console.log("Creating notification:", notificationMessage); // Debugging log
 
         // Update the owner's notifications

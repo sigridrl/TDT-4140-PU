@@ -38,7 +38,7 @@ const Navbar = () => {
         const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
           const notificationsData = userDoc.data().notifications || [];
-          console.log("Fetched notifications:", notificationsData); // Debugging log
+          console.log("Fetched notifications from database:", notificationsData); // Debugging log
           setNotifications(notificationsData);
         }
       } catch (error) {
@@ -65,21 +65,20 @@ const Navbar = () => {
         }
 
         console.log("Processing notification:", notification); // Debugging log
-        const parts = notification.match(/^(.*?) ønsker å leie "(.*?)" fra (.*?) til (.*?) for (\d+) kr per dag/);
 
-        if (!parts || parts.length < 6) {
+        // Parse the notification JSON
+        let notificationData;
+        try {
+          notificationData = JSON.parse(notification);
+        } catch (error) {
           console.error("Invalid notification format:", notification);
           return;
         }
 
-        const renterFullName = parts[1]?.trim();
-        const rentalTitle = parts[2]?.trim();
-        const startDate = parts[3]?.trim();
-        const endDate = parts[4]?.trim();
-        const price = parseInt(parts[5]?.trim(), 10);
+        const { renterFullName, rentalTitle, startDate, endDate, price } = notificationData;
 
-        if (!renterFullName || !rentalTitle || !startDate || !endDate || isNaN(price)) {
-          console.error("Invalid notification data:", notification);
+        if (!renterFullName || !rentalTitle || !startDate || !endDate || !price) {
+          console.error("Invalid notification data:", notificationData);
           return;
         }
 
@@ -124,6 +123,24 @@ const Navbar = () => {
         console.log("Notification successfully processed and removed.");
       } catch (error) {
         console.error("Error handling notification response:", error);
+      }
+    }
+  };
+
+  const handleDismissNotification = async (index: number) => {
+    if (user) {
+      try {
+        // Remove the notification for the owner
+        const updatedNotifications = [...notifications];
+        updatedNotifications.splice(index, 1);
+        const ownerRef = doc(db, "users", user.uid);
+        await updateDoc(ownerRef, { notifications: updatedNotifications });
+
+        // Update the local state
+        setNotifications(updatedNotifications);
+        console.log("Notification dismissed.");
+      } catch (error) {
+        console.error("Error dismissing notification:", error);
       }
     }
   };
@@ -202,23 +219,50 @@ const Navbar = () => {
               {notifications.length > 0 ? (
                 <ul>
                   {notifications.map((notification, index) => {
-                    console.log("Processing notification:", notification); // Debugging log
+                    console.log("Processing notification for rendering:", notification); // Debugging log
+
+                    let notificationData;
+                    let isRequest = false;
+
+                    try {
+                      notificationData = JSON.parse(notification);
+                      isRequest = notificationData.type === "request";
+                    } catch (error) {
+                      // If parsing fails, it's a plain string (response notification)
+                      notificationData = notification;
+                    }
+
                     return (
                       <li key={index} className="notification-item">
-                        <span>{notification}</span> {/* Display the notification as-is */}
+                        <span>
+                          {isRequest
+                            ? `${notificationData.renterFullName} ønsker å leie "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} for ${notificationData.price} kr per dag (totalt ${notificationData.totalPrice} kr).`
+                            : notificationData}
+                        </span>
                         <div className="notification-actions">
-                          <button
-                            className="accept-btn"
-                            onClick={() => handleNotificationResponse(index, true)}
-                          >
-                            Ja
-                          </button>
-                          <button
-                            className="reject-btn"
-                            onClick={() => handleNotificationResponse(index, false)}
-                          >
-                            Nei
-                          </button>
+                          {isRequest ? (
+                            <>
+                              <button
+                                className="accept-btn"
+                                onClick={() => handleNotificationResponse(index, true)}
+                              >
+                                Ja
+                              </button>
+                              <button
+                                className="reject-btn"
+                                onClick={() => handleNotificationResponse(index, false)}
+                              >
+                                Nei
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="dismiss-btn"
+                              onClick={() => handleDismissNotification(index)}
+                            >
+                              Lukk
+                            </button>
+                          )}
                         </div>
                       </li>
                     );
