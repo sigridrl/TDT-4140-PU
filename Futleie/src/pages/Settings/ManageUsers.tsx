@@ -81,7 +81,7 @@ const ManageUsers: React.FC = () => {
         streetName: "",
         streetNumber: "",
         uid: userId,
-        userName: "", // ✅ Brukernavn settes til tom streng
+        userName: "", 
       });
 
       // 2. Finn og slett alle rentals laget av brukeren
