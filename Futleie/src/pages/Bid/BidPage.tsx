@@ -50,8 +50,7 @@ const BidPage = () => {
 
     if (rental && rental.id && rental.ownerId) {
       try {
-        const rentalDoc = doc(db, "rentals", rental.id);
-        const ownerDoc = doc(db, "users", rental.ownerId);
+        const ownerDoc = doc(db, "users", rental.ownerId); // Removed rentalDoc
         const renter = auth.currentUser; // Get the current user
 
         if (!renter) {
