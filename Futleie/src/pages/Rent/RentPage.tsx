@@ -57,15 +57,15 @@ const RentPage = () => {
         const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
         const totalPrice = rental.price * days;
 
-        // Fetch renter's name
+        // Fetch renter's full name
         const renterRef = doc(db, "users", renter.uid);
         const renterDoc = await getDoc(renterRef);
-        const renterName = renterDoc.exists()
+        const renterFullName = renterDoc.exists()
           ? `${renterDoc.data().firstName} ${renterDoc.data().lastName}`
           : "Ukjent bruker";
 
-        // Create the notification in the desired format, including renter's ID
-        const notificationMessage = `${renter.uid}|${renterName} ønsker å leie "${rental.title}" fra ${startDate.toLocaleDateString()} til ${endDate.toLocaleDateString()} for ${rental.price} kr per dag (totalt ${totalPrice} kr).`;
+        // Create the notification
+        const notificationMessage = `${renterFullName} ønsker å leie "${rental.title}" fra ${startDate.toLocaleDateString()} til ${endDate.toLocaleDateString()} for ${rental.price} kr per dag (totalt ${totalPrice} kr).`;
         console.log("Creating notification:", notificationMessage); // Debugging log
 
         // Update the owner's notifications

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
-import { doc, updateDoc, getDoc } from "firebase/firestore"; // Removed unused imports
+import { doc, updateDoc, getDoc, query, collection, where, getDocs } from "firebase/firestore"; // Added necessary imports
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
@@ -65,33 +65,43 @@ const Navbar = () => {
         }
 
         console.log("Processing notification:", notification); // Debugging log
-        const parts = notification.match(/^(.*?)\|(.*?) ønsker å leie "(.*?)" fra (.*?) til (.*?) for (\d+) kr per dag/);
+        const parts = notification.match(/^(.*?) ønsker å leie "(.*?)" fra (.*?) til (.*?) for (\d+) kr per dag/);
 
-        if (!parts || parts.length < 7) {
+        if (!parts || parts.length < 6) {
           console.error("Invalid notification format:", notification);
           return;
         }
 
-        const renterId = parts[1]?.trim();
-        const renterName = parts[2]?.trim();
-        const rentalTitle = parts[3]?.trim();
-        const startDate = parts[4]?.trim();
-        const endDate = parts[5]?.trim();
-        const price = parseInt(parts[6]?.trim(), 10);
+        const renterFullName = parts[1]?.trim();
+        const rentalTitle = parts[2]?.trim();
+        const startDate = parts[3]?.trim();
+        const endDate = parts[4]?.trim();
+        const price = parseInt(parts[5]?.trim(), 10);
 
-        if (!renterId || !renterName || !rentalTitle || !startDate || !endDate || isNaN(price)) {
+        if (!renterFullName || !rentalTitle || !startDate || !endDate || isNaN(price)) {
           console.error("Invalid notification data:", notification);
           return;
         }
 
-        // Fetch the renter's user document using their ID
-        const renterRef = doc(db, "users", renterId);
-        const renterDoc = await getDoc(renterRef);
+        // Split full name into first and last name
+        const [firstName, ...lastNameParts] = renterFullName.split(" ");
+        const lastName = lastNameParts.join(" ");
 
-        if (!renterDoc.exists()) {
+        // Fetch the renter's user document by matching the full name
+        const renterQuery = query(
+          collection(db, "users"),
+          where("firstName", "==", firstName),
+          where("lastName", "==", lastName)
+        );
+        const renterQuerySnapshot = await getDocs(renterQuery);
+
+        if (renterQuerySnapshot.empty) {
           console.error("Renter document does not exist.");
           return;
         }
+
+        const renterDoc = renterQuerySnapshot.docs[0];
+        const renterRef = renterDoc.ref;
 
         const renterNotifications = renterDoc.data().notifications || [];
         const responseMessage = accepted
