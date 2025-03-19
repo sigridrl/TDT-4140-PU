@@ -165,9 +165,19 @@ const Navbar = () => {
                 className="profile-pic"
               />
             </Link>
-            <button onClick={logOut} className="logout-btn">
-              Logg ut
-            </button>
+            <button
+             onClick={async () => {
+                   try {
+                  await logOut(); // Log out the user
+                navigate("/"); // Redirect to the homepage
+                } catch (error) {
+                 console.error("Error logging out:", error);
+               }
+             }}
+            className="logout-btn"
+              >
+             Logg ut
+          </button>
           </div>
         </div>
       ) : (
