@@ -71,7 +71,7 @@ const RentalPage = () => {
     }
 
     if (!reviewText.trim()) {
-      alert("Vennligst skriv en anmeldelse.");
+      alert("Vennligst skriv en begrunnelse.");
       return;
     }
 
@@ -125,7 +125,7 @@ const RentalPage = () => {
         )}
 
         <button onClick={toggleReviewPopup} className="btn btn-primary">
-          Skriv anmeldelse
+          Gi tilbakemelding
         </button>
       </div>
 
@@ -135,7 +135,7 @@ const RentalPage = () => {
             <button className="close-popup-btn" onClick={toggleReviewPopup}>
               ✖
             </button>
-            <h3>Skriv en anmeldelse</h3>
+            <h3>Skriv en tilbakemelding</h3>
             <label>
               Vurdering (1-5):
               <input
@@ -147,15 +147,15 @@ const RentalPage = () => {
               />
             </label>
             <label>
-              Anmeldelse:
+              Begrunnelse:
               <textarea
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Skriv din anmeldelse her..."
+                placeholder="Skriv din begrunnelse her..."
               />
             </label>
             <button className="submit-review-btn" onClick={handleReviewSubmit}>
-              Send anmeldelse
+              Send vurdering
             </button>
           </div>
         </div>
