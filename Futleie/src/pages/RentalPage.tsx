@@ -98,19 +98,18 @@ const RentalPage = () => {
     <div className="rental-page">
       
       <div className="owner-info">
-        <img src="/default-user.png" alt="pfp" className="owner-avatar" />
         <span className="owner-name">{ownerName}</span>
       </div>
 
       <img src={rental.imageUrl} alt={rental.title} className="rental-image" />
 
       <div className="rental-actions">
-        <Link to={`/chat/${id}`} className="btn btn-ghost">
+        <Link to={`/chat/${id}`} className="btn btn-primary">
           <MessageCircle className="icon" /> Send melding
         </Link>
 
         <button onClick={handleRentClick} className="btn btn-primary">
-          <ShoppingBag className="icon" /> Lån
+          <ShoppingBag className="icon" /> Lån direkte
         </button>
 
         <button onClick={handleBidClick} className="btn btn-primary">

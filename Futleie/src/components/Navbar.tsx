@@ -256,13 +256,13 @@ const Navbar = () => {
                                 className="accept-btn"
                                 onClick={() => handleNotificationResponse(index, true)}
                               >
-                                Ja
+                                Godta
                               </button>
                               <button
                                 className="reject-btn"
                                 onClick={() => handleNotificationResponse(index, false)}
                               >
-                                Nei
+                                Avslå
                               </button>
                             </>
                           ) : (
