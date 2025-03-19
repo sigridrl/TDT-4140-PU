@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
-import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, getDoc, onSnapshot, query, collection, where, getDocs } from "firebase/firestore"; // Added onSnapshot for real-time updates
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
@@ -15,11 +15,27 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
     });
-    return () => unsubscribe();
+    return () => unsubscribeAuth();
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      const userRef = doc(db, "users", user.uid);
+
+      // Real-time listener for notifications
+      const unsubscribeNotifications = onSnapshot(userRef, (docSnapshot) => {
+        if (docSnapshot.exists()) {
+          const notificationsData = docSnapshot.data().notifications || [];
+          setNotifications(notificationsData);
+        }
+      });
+
+      return () => unsubscribeNotifications();
+    }
+  }, [user]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -31,37 +47,101 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const fetchNotifications = async () => {
+  const toggleNotifications = () => {
+    setShowNotifications((prev) => !prev);
+  };
+
+  const handleNotificationResponse = async (index: number, accepted: boolean) => {
     if (user) {
       try {
-        const userRef = doc(db, "users", user.uid);
-        const userDoc = await getDoc(userRef);
-        if (userDoc.exists()) {
-          setNotifications(userDoc.data().notifications || []);
+        const notification = notifications[index];
+
+        if (!notification) {
+          console.error("Notification is blank or undefined.");
+          return;
         }
+
+        console.log("Processing notification:", notification); // Debugging log
+
+        // Parse the notification JSON
+        let notificationData;
+        try {
+          notificationData = JSON.parse(notification);
+        } catch (error) {
+          console.error("Invalid notification format:", notification);
+          return;
+        }
+
+        const { type, renterFullName, rentalTitle, startDate, endDate, price, customPrice } = notificationData;
+
+        if (!renterFullName || !rentalTitle || !startDate || !endDate || (type === "request" && !price) || (type === "bid" && !customPrice)) {
+          console.error("Invalid notification data:", notificationData);
+          return;
+        }
+
+        // Split full name into first and last name
+        const [firstName, ...lastNameParts] = renterFullName.split(" ");
+        const lastName = lastNameParts.join(" ");
+
+        // Fetch the renter's user document by matching the full name
+        const renterQuery = query(
+          collection(db, "users"),
+          where("firstName", "==", firstName),
+          where("lastName", "==", lastName)
+        );
+        const renterQuerySnapshot = await getDocs(renterQuery);
+
+        if (renterQuerySnapshot.empty) {
+          console.error("Renter document does not exist.");
+          return;
+        }
+
+        const renterDoc = renterQuerySnapshot.docs[0];
+        const renterRef = renterDoc.ref;
+
+        const renterNotifications = renterDoc.data().notifications || [];
+        const responseMessage = accepted
+          ? type === "request"
+            ? `Utleier godkjente forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+            : `Utleier godkjente budet på ${customPrice} kr per dag for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+          : type === "request"
+          ? `Utleier avslo forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+          : `Utleier avslo budet på ${customPrice} kr per dag for "${rentalTitle}" fra ${startDate} til ${endDate}.`;
+
+        console.log("Adding response notification:", responseMessage); // Debugging log
+        await updateDoc(renterRef, {
+          notifications: [...renterNotifications, responseMessage],
+        });
+
+        // Remove the notification for the owner
+        const updatedNotifications = [...notifications];
+        updatedNotifications.splice(index, 1);
+        const ownerRef = doc(db, "users", user.uid);
+        await updateDoc(ownerRef, { notifications: updatedNotifications });
+
+        // Update the local state
+        setNotifications(updatedNotifications);
+        console.log("Notification successfully processed and removed.");
       } catch (error) {
-        console.error("Error fetching notifications:", error);
+        console.error("Error handling notification response:", error);
       }
     }
   };
 
-  const toggleNotifications = () => {
-    if (!showNotifications) {
-      fetchNotifications(); // Fetch notifications when opening the popup
-    }
-    setShowNotifications((prev) => !prev);
-  };
-
-  const deleteNotification = async (index: number) => {
+  const handleDismissNotification = async (index: number) => {
     if (user) {
       try {
-        const userRef = doc(db, "users", user.uid);
+        // Remove the notification for the owner
         const updatedNotifications = [...notifications];
-        updatedNotifications.splice(index, 1); // Remove the notification at the given index
-        await updateDoc(userRef, { notifications: updatedNotifications });
-        setNotifications(updatedNotifications); // Update the UI
+        updatedNotifications.splice(index, 1);
+        const ownerRef = doc(db, "users", user.uid);
+        await updateDoc(ownerRef, { notifications: updatedNotifications });
+
+        // Update the local state
+        setNotifications(updatedNotifications);
+        console.log("Notification dismissed.");
       } catch (error) {
-        console.error("Error deleting notification:", error);
+        console.error("Error dismissing notification:", error);
       }
     }
   };
@@ -134,22 +214,67 @@ const Navbar = () => {
           </Link>
           <button className="icon-btn" onClick={toggleNotifications}>
             <Bell size={24} />
+            {notifications.length > 0 && <span className="notification-dot"></span>} {/* Yellow dot */}
           </button>
           {showNotifications && (
             <div className="notifications-popup" ref={notificationsRef}>
               {notifications.length > 0 ? (
                 <ul>
-                  {notifications.map((notification, index) => (
-                    <li key={index} className="notification-item">
-                      <span>{notification}</span>
-                      <button
-                        className="delete-notification-btn"
-                        onClick={() => deleteNotification(index)}
-                      >
-                        X
-                      </button>
-                    </li>
-                  ))}
+                  {notifications.map((notification, index) => {
+                    console.log("Processing notification for rendering:", notification); // Debugging log
+
+                    let notificationData;
+                    let isRequest = false;
+
+                    try {
+                      notificationData = JSON.parse(notification);
+                      isRequest = notificationData.type === "request" || notificationData.type === "bid";
+                    } catch (error) {
+                      // If parsing fails, it's a plain string (response notification)
+                      notificationData = notification;
+                    }
+
+                    return (
+                      <li key={index} className="notification-item">
+                        <span>
+                          {isRequest ? (
+                            notificationData.type === "request" ? (
+                              `${notificationData.renterFullName} ønsker å leie "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} for ${notificationData.price} kr per dag (totalt ${notificationData.totalPrice} kr).`
+                            ) : (
+                              `${notificationData.renterFullName} har foreslått en pris på ${notificationData.customPrice} kr per dag for "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} (totalt ${notificationData.totalPrice} kr).`
+                            )
+                          ) : (
+                            notificationData // Plain string for response notifications
+                          )}
+                        </span>
+                        <div className="notification-actions">
+                          {isRequest ? (
+                            <>
+                              <button
+                                className="accept-btn"
+                                onClick={() => handleNotificationResponse(index, true)}
+                              >
+                                Godta
+                              </button>
+                              <button
+                                className="reject-btn"
+                                onClick={() => handleNotificationResponse(index, false)}
+                              >
+                                Avslå
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="dismiss-btn"
+                              onClick={() => handleDismissNotification(index)}
+                            >
+                              Lukk
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p>Ingen varslinger</p>

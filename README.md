@@ -1,7 +1,7 @@
 # Group 62 repository: Futleie
 
 ## Overview
-This project is a simple shopping list app, in the course **TDT4140** at NTNU. The application will allow the users to view rentals as well as post listings themselves.
+This project is a simple rental platform, in the course **TDT4140** at NTNU. The application will allow the users to view rentals as well as post listings themselves.
 
 The project leverages:
 

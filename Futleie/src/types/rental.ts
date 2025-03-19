@@ -1,5 +1,5 @@
 export type Rental = {
-  id?: string; 
+  id?: string;
   title: string;
   description: string;
   price: number;
@@ -8,5 +8,5 @@ export type Rental = {
   tag?: string; // Ensure this is singular
   createdAt: number;
   ownerId: string;
-  rentalRequest: boolean;
+  rentalRequest?: boolean; // Keep the field but ensure it defaults to false
 };
