@@ -2,19 +2,34 @@ import { useEffect, useState } from "react";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
 import RentalCard from "../pages/RentalCard";
+import TagFilter from "../components/TagFilter";
 import { Rental } from "../types/rental";
 import "./Homepage.css";
 import "./cardGrid.css";
 import { Link } from "react-router-dom";
 
+const availableTags = [
+  "Bygg & verktøy",
+  "Sport & fritid",
+  "Hjem & hage",
+  "Film & foto",
+  "Elektronikk",
+  "Kjøretøy",
+  "Fest",
+  "Annet"
+];
+
 const Homepage = () => {
+  const [rentals, setRentals] = useState<Rental[]>([]);
   const [matchingRentals, setMatchingRentals] = useState<Rental[]>([]);
   const [recentRentals, setRecentRentals] = useState<Rental[]>([]);
-  const [ownerNames, setOwnerNames] = useState<{
-    [key: string]: { name: string; phoneNumber: string };
-  }>({});
+  const [filteredRentals, setFilteredRentals] = useState<Rental[]>([]);
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(true);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [minPrice, setMinPrice] = useState<number | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchUserSearchesAndRentals = async () => {
@@ -22,22 +37,19 @@ const Homepage = () => {
         const user = auth.currentUser;
         if (!user) return;
 
-        // 🔹 Hent brukerens siste søk
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
-        let searches: string[] = userSnap.exists()
+        const searches: string[] = userSnap.exists()
           ? userSnap.data().recentSearches || []
           : [];
         setRecentSearches(searches);
 
-        // 🔹 Hent alle annonser
         const querySnapshot = await getDocs(collection(db, "rentals"));
-        let rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
+        const rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Rental[];
 
-        // 🔹 Filtrer annonser basert på brukerens søk
         let matching: Rental[] = [];
         let recent: Rental[] = [];
 
@@ -56,46 +68,25 @@ const Homepage = () => {
           }
         });
 
-        // 🔹 Sorter begge lister etter `createdAt` (nyeste først)
         matching.sort((a, b) => b.createdAt - a.createdAt);
         recent.sort((a, b) => b.createdAt - a.createdAt);
 
         setMatchingRentals(matching);
         setRecentRentals(recent);
+        setRentals(rentalsData);
 
-        // 🔹 Hent eierdata parallelt for bedre ytelse
-        const ownerIds = Array.from(
-          new Set(rentalsData.map((rental) => rental.ownerId))
-        );
+        const ownerIds = Array.from(new Set(rentalsData.map((rental) => rental.ownerId)));
         const ownerData = await Promise.all(
           ownerIds.map(async (ownerId) => {
             const userRef = doc(db, "users", ownerId);
             const userDoc = await getDoc(userRef);
             return userDoc.exists()
-              ? {
-                  id: ownerId,
-                  name: `${userDoc.data().firstName} ${
-                    userDoc.data().lastName
-                  }`,
-                  phoneNumber: userDoc.data().phoneNumber || "Ukjent nummer",
-                }
-              : {
-                  id: ownerId,
-                  name: "Ukjent eier",
-                  phoneNumber: "Ukjent nummer",
-                };
+              ? { id: ownerId, name: `${userDoc.data().firstName} ${userDoc.data().lastName}` }
+              : { id: ownerId, name: "Ukjent eier" };
           })
         );
 
-        setOwnerNames(
-          ownerData.reduce(
-            (acc, owner) => ({
-              ...acc,
-              [owner.id]: { name: owner.name, phoneNumber: owner.phoneNumber },
-            }),
-            {}
-          )
-        );
+        setOwnerNames(ownerData.reduce((acc, owner) => ({ ...acc, [owner.id]: owner.name }), {}));
       } catch (error) {
         console.error("Feil ved henting av annonser:", error);
       } finally {
@@ -106,77 +97,132 @@ const Homepage = () => {
     fetchUserSearchesAndRentals();
   }, []);
 
+  useEffect(() => {
+    let filtered = rentals;
+
+    if (selectedTag) {
+      filtered = filtered.filter((rental) => rental.tag === selectedTag);
+    }
+
+    if (minPrice !== null) {
+      filtered = filtered.filter((rental) => rental.price >= minPrice);
+    }
+
+    if (maxPrice !== null) {
+      filtered = filtered.filter((rental) => rental.price <= maxPrice);
+    }
+
+    setFilteredRentals(filtered);
+  }, [selectedTag, minPrice, maxPrice, rentals]);
+
+  const isFilterActive = selectedTag || minPrice !== null || maxPrice !== null;
+
   return (
     <div className="homepage">
-      {/* 🔹 Seksjon 1: Basert på brukerens søk */}
-      {recentSearches.length > 0 && matchingRentals.length > 0 && (
-        <section className="recent-listings">
-          <h2>Personlige anbefalinger</h2>
-          {loading ? (
-            <p>Laster inn annonser...</p>
-          ) : (
-            <div className="cardGrid">
-              {matchingRentals.map((rental) => (
-                <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  className="card-link"
-                >
-                  <RentalCard
-                    title={rental.title}
-                    description={rental.description}
-                    price={rental.price}
-                    location={rental.location}
-                    tag={rental.tag || ""} // Use the correct property name 'tag'
-                    imageUrl={rental.imageUrl || "/default-image.jpg"}
-                    createdAt={rental.createdAt}
-                    ownerName={ownerNames[rental.ownerId]?.name || "Ukjent eier"}
-                    rentalRequest={false}
-                    isOwnerProfile={false}
-                  />
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      <div className="content-wrapper">
+        <TagFilter
+          availableTags={availableTags}
+          onSelectFilters={(tag, min, max) => {
+            setSelectedTag(tag);
+            setMinPrice(min);
+            setMaxPrice(max);
+          }}
+        />
 
-      {/* 🔹 Seksjon 2: Nyeste annonser */}
-      <section className="recent-listings">
-        <h2>Nye annonser</h2>
-        {loading ? (
-          <p>Laster inn annonser...</p>
-        ) : (
-          <div className="cardGrid">
-            {recentRentals.length > 0 ? (
-              recentRentals.map((rental) => (
-                <Link
-                  to={`/listing/${rental.id}`}
-                  key={rental.id}
-                  className="card-link"
-                >
-                  <RentalCard
-                    title={rental.title}
-                    description={rental.description}
-                    price={rental.price}
-                    location={rental.location}
-                    tag={rental.tag || ""} // Use the correct property name 'tag'
-                    imageUrl={rental.imageUrl || "/default-image.jpg"}
-                    createdAt={rental.createdAt}
-                    ownerName={
-                      ownerNames[rental.ownerId]?.name || "Ukjent eier"
-                    }
-                    rentalRequest={false}
-                    isOwnerProfile={false}
-                  />
-                </Link>
-              ))
-            ) : (
-              <p>Ingen annonser tilgjengelig.</p>
-            )}
-          </div>
-        )}
-      </section>
+        <div className="main-content">
+          {isFilterActive ? (
+            <>
+              <h2 className="section-title">Filtrerte annonser</h2>
+              {loading ? (
+                <p>Laster inn annonser...</p>
+              ) : (
+                <div className="cardGrid">
+                  {filteredRentals.length > 0 ? (
+                    filteredRentals.map((rental) => (
+                      <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                        <RentalCard
+                          title={rental.title}
+                          description={rental.description}
+                          price={rental.price}
+                          location={rental.location}
+                          tag={rental.tag}
+                          imageUrl={rental.imageUrl || "/default-image.jpg"}
+                          createdAt={rental.createdAt}
+                          ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                          rentalRequest={false}
+                          isOwnerProfile={false}
+                        />
+                      </Link>
+                    ))
+                  ) : (
+                    <p>Ingen annonser tilgjengelig.</p>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {recentSearches.length > 0 && matchingRentals.length > 0 && (
+                <section className="recent-listings">
+                  <h2>Personlige anbefalinger</h2>
+                  {loading ? (
+                    <p>Laster inn annonser...</p>
+                  ) : (
+                    <div className="cardGrid">
+                      {matchingRentals.map((rental) => (
+                        <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                          <RentalCard
+                            title={rental.title}
+                            description={rental.description}
+                            price={rental.price}
+                            location={rental.location}
+                            tag={rental.tag || ""}
+                            imageUrl={rental.imageUrl || "/default-image.jpg"}
+                            createdAt={rental.createdAt}
+                            ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                            rentalRequest={false}
+                            isOwnerProfile={false}
+                          />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="recent-listings">
+                <h2>Nye annonser</h2>
+                {loading ? (
+                  <p>Laster inn annonser...</p>
+                ) : (
+                  <div className="cardGrid">
+                    {recentRentals.length > 0 ? (
+                      recentRentals.map((rental) => (
+                        <Link to={`/listing/${rental.id}`} key={rental.id} className="card-link">
+                          <RentalCard
+                            title={rental.title}
+                            description={rental.description}
+                            price={rental.price}
+                            location={rental.location}
+                            tag={rental.tag || ""}
+                            imageUrl={rental.imageUrl || "/default-image.jpg"}
+                            createdAt={rental.createdAt}
+                            ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                            rentalRequest={false}
+                            isOwnerProfile={false}
+                          />
+                        </Link>
+                      ))
+                    ) : (
+                      <p>Ingen annonser tilgjengelig.</p>
+                    )}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
