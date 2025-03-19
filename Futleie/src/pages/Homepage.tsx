@@ -149,6 +149,8 @@ const Homepage = () => {
                           imageUrl={rental.imageUrl || "/default-image.jpg"}
                           createdAt={rental.createdAt}
                           ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                          rentalRequest={false}
+                          isOwnerProfile={false}
                         />
                       </Link>
                     ))
@@ -178,6 +180,8 @@ const Homepage = () => {
                             imageUrl={rental.imageUrl || "/default-image.jpg"}
                             createdAt={rental.createdAt}
                             ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                            rentalRequest={false}
+                            isOwnerProfile={false}
                           />
                         </Link>
                       ))}
@@ -204,6 +208,8 @@ const Homepage = () => {
                             imageUrl={rental.imageUrl || "/default-image.jpg"}
                             createdAt={rental.createdAt}
                             ownerName={ownerNames[rental.ownerId] || "Ukjent eier"}
+                            rentalRequest={false}
+                            isOwnerProfile={false}
                           />
                         </Link>
                       ))
