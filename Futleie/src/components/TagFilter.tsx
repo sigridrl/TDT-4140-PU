@@ -40,8 +40,7 @@ const TagFilter: React.FC<TagFilterProps> = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <h3>Kategori</h3>
-      <span>Hold over</span>
+      <span className="filt">Filter</span>
       {isHovered && (
         <div className="tag-filters">
           {/* Tag filter */}

@@ -3,6 +3,25 @@
   display: inline-block;
 }
 
+.filter-container .filt {
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #52cad5;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.filter-container .filt:hover {
+  background-color: #34e3ec;
+  color: white;
+}
+
 h3 {
   font-size: 1.2rem;
   font-weight: bold;
@@ -16,7 +35,7 @@ h3 {
   align-items: start;
   padding: 15px;
   border-radius: 8px;
-  background: white;
+  background: rgb(221, 243, 247);
   color: black;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
   width: 220px;
