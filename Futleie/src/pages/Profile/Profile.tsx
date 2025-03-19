@@ -59,7 +59,9 @@ const ProfilePage: React.FC = () => {
         const ownerIds = rentalsData.map((rental) => rental.ownerId);
         const uniqueOwnerIds = Array.from(new Set(ownerIds));
 
-        const usersData: { [key: string]: { name: string; phoneNumber: string } } = {};
+        const usersData: {
+          [key: string]: { name: string; phoneNumber: string };
+        } = {};
 
         for (const ownerId of uniqueOwnerIds) {
           const ownerRef = doc(db, "users", ownerId);
@@ -186,7 +188,8 @@ const ProfilePage: React.FC = () => {
               rentals.map((rental) => (
                 <Link
                   to={`/listing/${rental.id}`}
-                  key={rental.id} className="card-link"
+                  key={rental.id}
+                  className="card-link"
                 >
                   <RentalCard
                     title={rental.title}
@@ -197,9 +200,9 @@ const ProfilePage: React.FC = () => {
                     createdAt={rental.createdAt}
                     ownerName={ownerNames[rental.ownerId]
                       ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                      : "Ukjent eier"
-                    }
-                  />
+                      : "Ukjent eier"}
+                    rentalRequest={rental.rentalRequest}
+                    isOwnerProfile={true} tag={""}                  />
                 </Link>
               ))
             ) : (
