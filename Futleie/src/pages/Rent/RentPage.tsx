@@ -104,7 +104,7 @@ const RentPage = () => {
           <label>Startdato:</label>
           <DatePicker
             selected={startDate || undefined} // Convert null to undefined
-            onChange={(date) => setStartDate(date)}
+            onChange={(date: Date | null) => setStartDate(date)} // Explicitly type date
             selectsStart
             startDate={startDate || undefined} // Convert null to undefined
             endDate={endDate || undefined} // Convert null to undefined
@@ -113,7 +113,7 @@ const RentPage = () => {
           <label>Sluttdato:</label>
           <DatePicker
             selected={endDate || undefined} // Convert null to undefined
-            onChange={(date) => setEndDate(date)}
+            onChange={(date: Date | null) => setEndDate(date)} // Explicitly type date
             selectsEnd
             startDate={startDate || undefined} // Convert null to undefined
             endDate={endDate || undefined} // Convert null to undefined
