@@ -1,7 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { auth, db } from "../../services/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { collection, getDocs, doc, updateDoc } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  setDoc,
+  query,
+  where,
+  deleteDoc,
+} from "firebase/firestore";
 
 interface User {
   id: string;
@@ -26,16 +35,13 @@ const ManageUsers: React.FC = () => {
         }));
         setUsers(usersList);
       } catch (err) {
-        console.error("Error fetching users:", err);
         setError("Noe gikk galt. Prøv igjen senere.");
       } finally {
         setLoading(false);
       }
     };
 
-    if (user) {
-      fetchUsers();
-    }
+    if (user) fetchUsers();
   }, [user]);
 
   const handleAdminToggle = async (userId: string, currentStatus: boolean) => {
@@ -47,9 +53,56 @@ const ManageUsers: React.FC = () => {
           user.id === userId ? { ...user, isAdmin: !currentStatus } : user
         )
       );
+    } catch {
+      setError("Kunne ikke oppdatere admin-status.");
+    }
+  };
+
+  const handleDeleteUserData = async (userId: string) => {
+    if (
+      !window.confirm(
+        "Dette sletter alle brukerdata og utleieobjekter brukeren har opprettet. Vil du fortsette?"
+      )
+    )
+      return;
+
+    try {
+      // 1. Slett/overskriv brukerdata med tomme verdier (inkludert tomt brukernavn)
+      const userRef = doc(db, "users", userId);
+      await setDoc(userRef, {
+        bio: "",
+        createdAt: null,
+        firstName: "",
+        isAdmin: false,
+        lastName: "",
+        phoneNumber: "",
+        postLocation: "",
+        postNumber: "",
+        streetName: "",
+        streetNumber: "",
+        uid: userId,
+        userName: "", // ✅ Brukernavn settes til tom streng
+      });
+
+      // 2. Finn og slett alle rentals laget av brukeren
+      const rentalsRef = collection(db, "rentals");
+      const q = query(rentalsRef, where("ownerId", "==", userId));
+      const rentalsSnapshot = await getDocs(q);
+
+      const deletePromises = rentalsSnapshot.docs.map((rentalDoc) =>
+        deleteDoc(doc(db, "rentals", rentalDoc.id))
+      );
+      await Promise.all(deletePromises);
+
+      // 3. Oppdater UI
+      setUsers((prevUsers) =>
+        prevUsers.map((user) =>
+          user.id === userId ? { ...user, userName: "" } : user
+        )
+      );
     } catch (err) {
-      console.error("Error updating user admin status:", err);
-      setError("Noe gikk galt. Prøv igjen senere.");
+      console.error("Error deleting user data:", err);
+      setError("Kunne ikke slette alle brukerdata. Prøv igjen senere.");
     }
   };
 
@@ -64,7 +117,7 @@ const ManageUsers: React.FC = () => {
           <tr>
             <th>Brukernavn</th>
             <th>Admin-status</th>
-            <th>Handling</th>
+            <th>Handlinger</th>
           </tr>
         </thead>
         <tbody>
@@ -78,6 +131,13 @@ const ManageUsers: React.FC = () => {
                   disabled={user.id === auth.currentUser?.uid}
                 >
                   {user.isAdmin ? "Fjern admin" : "Gjør til admin"}
+                </button>
+                <button
+                  style={{ marginLeft: 10, color: "red" }}
+                  onClick={() => handleDeleteUserData(user.id)}
+                  disabled={user.id === auth.currentUser?.uid}
+                >
+                  Slett brukerdata
                 </button>
               </td>
             </tr>
