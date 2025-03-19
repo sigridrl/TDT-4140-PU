@@ -158,6 +158,40 @@
   color: darkred;
 }
 
+.notification-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.accept-btn {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.accept-btn:hover {
+  background-color: #218838;
+}
+
+.reject-btn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.reject-btn:hover {
+  background-color: #c82333;
+}
+
 /* Profile Section */
 .profile {
   font-family: 'Inter', sans-serif;

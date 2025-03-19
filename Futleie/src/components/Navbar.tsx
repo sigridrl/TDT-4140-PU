@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { db, auth, signInWithGoogle, logOut } from "../services/firebase";
-import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { doc, updateDoc, getDoc } from "firebase/firestore"; // Removed unused imports
 import { onAuthStateChanged, User } from "firebase/auth";
 import { Bell, MessageCircle, Plus, Settings, Search } from "lucide-react"; // bare for ikoner
 import "./Navbar.css";
@@ -37,7 +37,9 @@ const Navbar = () => {
         const userRef = doc(db, "users", user.uid);
         const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
-          setNotifications(userDoc.data().notifications || []);
+          const notificationsData = userDoc.data().notifications || [];
+          console.log("Fetched notifications:", notificationsData); // Debugging log
+          setNotifications(notificationsData);
         }
       } catch (error) {
         console.error("Error fetching notifications:", error);
@@ -52,16 +54,66 @@ const Navbar = () => {
     setShowNotifications((prev) => !prev);
   };
 
-  const deleteNotification = async (index: number) => {
+  const handleNotificationResponse = async (index: number, accepted: boolean) => {
     if (user) {
       try {
-        const userRef = doc(db, "users", user.uid);
+        const notification = notifications[index];
+
+        if (!notification) {
+          console.error("Notification is blank or undefined.");
+          return;
+        }
+
+        console.log("Processing notification:", notification); // Debugging log
+        const parts = notification.match(/^(.*?)\|(.*?) ønsker å leie "(.*?)" fra (.*?) til (.*?) for (\d+) kr per dag/);
+
+        if (!parts || parts.length < 7) {
+          console.error("Invalid notification format:", notification);
+          return;
+        }
+
+        const renterId = parts[1]?.trim();
+        const renterName = parts[2]?.trim();
+        const rentalTitle = parts[3]?.trim();
+        const startDate = parts[4]?.trim();
+        const endDate = parts[5]?.trim();
+        const price = parseInt(parts[6]?.trim(), 10);
+
+        if (!renterId || !renterName || !rentalTitle || !startDate || !endDate || isNaN(price)) {
+          console.error("Invalid notification data:", notification);
+          return;
+        }
+
+        // Fetch the renter's user document using their ID
+        const renterRef = doc(db, "users", renterId);
+        const renterDoc = await getDoc(renterRef);
+
+        if (!renterDoc.exists()) {
+          console.error("Renter document does not exist.");
+          return;
+        }
+
+        const renterNotifications = renterDoc.data().notifications || [];
+        const responseMessage = accepted
+          ? `Utleier godkjente forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+          : `Utleier avslo forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`;
+
+        console.log("Adding response notification:", responseMessage); // Debugging log
+        await updateDoc(renterRef, {
+          notifications: [...renterNotifications, responseMessage],
+        });
+
+        // Remove the notification for the owner
         const updatedNotifications = [...notifications];
-        updatedNotifications.splice(index, 1); // Remove the notification at the given index
-        await updateDoc(userRef, { notifications: updatedNotifications });
-        setNotifications(updatedNotifications); // Update the UI
+        updatedNotifications.splice(index, 1);
+        const ownerRef = doc(db, "users", user.uid);
+        await updateDoc(ownerRef, { notifications: updatedNotifications });
+
+        // Update the local state
+        setNotifications(updatedNotifications);
+        console.log("Notification successfully processed and removed.");
       } catch (error) {
-        console.error("Error deleting notification:", error);
+        console.error("Error handling notification response:", error);
       }
     }
   };
@@ -139,17 +191,28 @@ const Navbar = () => {
             <div className="notifications-popup" ref={notificationsRef}>
               {notifications.length > 0 ? (
                 <ul>
-                  {notifications.map((notification, index) => (
-                    <li key={index} className="notification-item">
-                      <span>{notification}</span>
-                      <button
-                        className="delete-notification-btn"
-                        onClick={() => deleteNotification(index)}
-                      >
-                        X
-                      </button>
-                    </li>
-                  ))}
+                  {notifications.map((notification, index) => {
+                    console.log("Processing notification:", notification); // Debugging log
+                    return (
+                      <li key={index} className="notification-item">
+                        <span>{notification}</span> {/* Display the notification as-is */}
+                        <div className="notification-actions">
+                          <button
+                            className="accept-btn"
+                            onClick={() => handleNotificationResponse(index, true)}
+                          >
+                            Ja
+                          </button>
+                          <button
+                            className="reject-btn"
+                            onClick={() => handleNotificationResponse(index, false)}
+                          >
+                            Nei
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : (
                 <p>Ingen varslinger</p>
