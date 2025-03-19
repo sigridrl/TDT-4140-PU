@@ -1,0 +1,33 @@
+.rent-page-outer{
+    margin-top: 150px;
+    flex-direction: column;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    transform: scale(0.75); /* Zoom ut til 90% */
+    transform-origin: center; /* Sett opprinnelsen til midten */
+}
+.rent-container{
+    flex-direction: column;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.submit-btn {
+    text-decoration: none; /* Removes underline */
+    background-color: #007bff; /* Blue background */
+    color: white; /* White text */
+    height: 20px;
+    padding: 10px 20px; /* Padding for button-like feel */
+    border: none; /* Removes border */
+    border-radius: 5px; /* Rounded corners */
+    cursor: pointer; /* Pointer cursor on hover */
+    display: inline-block; /* Ensures it behaves like a button */
+    text-align: center;
+  }
+  
+  .submit-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+  }

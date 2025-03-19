@@ -8,46 +8,46 @@ import {
   getDoc,
 } from "firebase/firestore";
 import { db } from "../../services/firebase";
-import RentalCard from "../../pages/RentalCard"; // Import RentalCard component
-import { Rental } from "../../types/rental"; // Import the Rental type
-import { getAuth } from "firebase/auth"; // For getting the logged-in user
-import { useAuthState } from 'react-firebase-hooks/auth'; // Hook for user auth state
-import TopBarEffect from "../../components/topBar"; // Import TopBar component
-import { Link } from "react-router-dom"; // Import Link for navigation
+import RentalCard from "../../pages/RentalCard";
+import { Rental } from "../../types/rental";
+import { getAuth } from "firebase/auth";
+import { useAuthState } from 'react-firebase-hooks/auth';
+import TopBarEffect from "../../components/topBar";
+import { Link } from "react-router-dom";
 import "./profile.css";
-import "../cardGrid.css"; // Import cardGrid.css for styling the grid
+import "../cardGrid.css";
 import "../../components/topBar.css";
+import { Review } from "../../types/review";
 
 const ProfilePage: React.FC = () => {
-  const [user] = useAuthState(getAuth());  // Use the auth hook to get user
-  const [rentals, setRentals] = useState<Rental[]>([]); // Rentals by user
-  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({}); // Object to store owner info
+  const [user] = useAuthState(getAuth());
+  const [rentals, setRentals] = useState<Rental[]>([]);
+  const [ownerNames, setOwnerNames] = useState<{ [key: string]: { name: string; phoneNumber: string; } }>({});
   const [username, setUsername] = useState<string>("Ukjent bruker");
-  const [bio, setBio] = useState<string>(""); // User's own bio
-  const [loading, setLoading] = useState(true); // Loading state
+  const [bio, setBio] = useState<string>("");
+  const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [showReviewsPopup, setShowReviewsPopup] = useState(false);
 
+  const toggleReviewsPopup = () => {
+    setShowReviewsPopup((prev) => !prev);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!user) return; // Exit if user is not logged in
+      if (!user) return;
 
       try {
-        // Get rentals for the logged-in user
-        const q = query(
-          collection(db, "rentals"),
-          where("ownerId", "==", user.uid) // Filter by the current user's ID
-        );
+        const q = query(collection(db, "rentals"), where("ownerId", "==", user.uid));
         const querySnapshot = await getDocs(q);
         const rentalsData: Rental[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         })) as Rental[];
 
-        // Sort rentals by createdAt (newest first)
         rentalsData.sort((a, b) => b.createdAt - a.createdAt);
         setRentals(rentalsData);
 
-        // Fetch user's own bio and name
         const userRef = doc(db, "users", user.uid);
         const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
@@ -56,26 +56,26 @@ const ProfilePage: React.FC = () => {
           setUsername(userData.userName ? `@${userData.userName}` : "Ingen brukernavn tilgjengelig");
         }
 
+        const ownerIds = rentalsData.map((rental) => rental.ownerId);
+        const uniqueOwnerIds = Array.from(new Set(ownerIds));
 
-        // Fetch names and phone numbers for rental owners
-        const ownerIds = rentalsData.map(rental => rental.ownerId);
-        const uniqueOwnerIds = Array.from(new Set(ownerIds)); // Get unique ownerIds
-
-        const usersData: { [key: string]: { name: string; phoneNumber: string } } = {};
+        const usersData: {
+          [key: string]: { name: string; phoneNumber: string };
+        } = {};
 
         for (const ownerId of uniqueOwnerIds) {
-          const userRef = doc(db, "users", ownerId);
-          const userDoc = await getDoc(userRef);
-          if (userDoc.exists()) {
-            const userData = userDoc.data();
+          const ownerRef = doc(db, "users", ownerId);
+          const ownerDoc = await getDoc(ownerRef);
+          if (ownerDoc.exists()) {
+            const ownerData = ownerDoc.data();
             usersData[ownerId] = {
-              name: `${userData.firstName} ${userData.lastName}`, // Combining first and last names
-              phoneNumber: userData.phoneNumber || "Ukjent nummer", // Default phone number if not present
+              name: `${ownerData.firstName} ${ownerData.lastName}`,
+              phoneNumber: ownerData.phoneNumber || "Ukjent nummer",
             };
           }
         }
 
-        setOwnerNames(usersData); // Update state with all owner info
+        setOwnerNames(usersData);
       } catch (error) {
         console.error("Feil ved henting av data:", error);
       } finally {
@@ -84,28 +84,98 @@ const ProfilePage: React.FC = () => {
     };
 
     fetchData();
-  }, [user]); // Depend on 'user', the effect will rerun when the user changes
+  }, [user]);
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      if (!user) return;
+
+      setLoading(true);
+
+      try {
+        const reviewsRef = collection(db, "reviewes");
+        const q = query(reviewsRef, where("reviewedUserId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          setReviews([]);
+          return;
+        }
+
+        const fetchedReviews: Review[] = querySnapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...(doc.data() as Review),
+        }));
+
+        setReviews(fetchedReviews);
+      } catch (error) {
+        console.error("Feil ved henting av anmeldelser:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (user) {
+      fetchReviews();
+    }
+  }, [user]);
+
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+    : null;
+
+  const reviewCount = reviews.length;
 
   return (
     <div className="ProfilePage">
       <TopBarEffect>
         <div className="topBarProfile">
-          {/* Flex-container for bildet og navn/bio */}
           <div className="profileHeader">
             <img src={user?.photoURL || "/default-avatar.png"} alt="Profile" className="picture" />
-
             <div className="container1">
               <h2 className="name">{user?.displayName || "Ukjent bruker"}</h2>
               <p className="bio">{bio}</p>
             </div>
+            <div className="reviewsContainer">
+              <h3 className="reviewTitle">Vurderinger</h3>
+              <p className="reviewText">
+                {averageRating !== null
+                  ? `⭐ ${averageRating.toFixed(1)} (${reviewCount} vurderinger)`
+                  : "Ingen vurderinger enda"}
+              </p>
+              <button className="reviews-btn" onClick={toggleReviewsPopup}>
+                Les vurderinger
+              </button>
+            </div>
           </div>
-
-          {/* Brukernavn plassert under bildet */}
           <div className="container2">
             <h1 className="username">{username || "Ukjent bruker"}</h1>
           </div>
         </div>
       </TopBarEffect>
+
+      {showReviewsPopup && (
+        <div className="reviews-popup">
+          <div className="reviews-popup-content">
+            <button className="close-popup-btn" onClick={toggleReviewsPopup}>
+              ✖
+            </button>
+            <h3>Vurderinger</h3>
+            {reviews.length > 0 ? (
+              <ul className="reviews-list">
+                {reviews.map((review, index) => (
+                  <li key={index} className="review-item">
+                    <p className="review-rating">⭐ {review.rating}</p>
+                    <p className="review-text">{review.reviewText}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Ingen vurderinger funnet.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       <section className="recent-listings">
         <h2>Mine annonser</h2>
@@ -114,12 +184,12 @@ const ProfilePage: React.FC = () => {
         ) : (
           <div className="cardGrid">
             {" "}
-            {/* Use cardGrid.css here */}
             {rentals.length > 0 ? (
               rentals.map((rental) => (
                 <Link
                   to={`/listing/${rental.id}`}
-                  key={rental.id} className="card-link"
+                  key={rental.id}
+                  className="card-link"
                 >
                   <RentalCard
                     title={rental.title}
@@ -130,9 +200,9 @@ const ProfilePage: React.FC = () => {
                     createdAt={rental.createdAt}
                     ownerName={ownerNames[rental.ownerId]
                       ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
-                      : "Ukjent eier"
-                    }
-                  />
+                      : "Ukjent eier"}
+                    rentalRequest={rental.rentalRequest}
+                    isOwnerProfile={true} tag={""}                  />
                 </Link>
               ))
             ) : (

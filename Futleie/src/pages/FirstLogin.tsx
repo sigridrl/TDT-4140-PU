@@ -37,6 +37,7 @@ const FirstLogin = () => {
               bio: "",
               isAdmin: false,  // <-- Her settes standardverdien
               recentSearches: [],
+              notifications: [],
             };
             await setDoc(userRef, newUser);
             setUserData(newUser);

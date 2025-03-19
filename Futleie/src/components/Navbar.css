@@ -6,6 +6,7 @@
   background-color: white;
   padding: 12px 24px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative; /* Ensure child elements like the popup are positioned correctly */
 }
 
 /* Logo */
@@ -15,7 +16,7 @@
   font-weight: bold;
   color: black;
   text-decoration: none;
-  margin-left: 85px;
+  margin-left: 20px; /* Adjusted for better alignment */
 }
 
 /* Search Bar */
@@ -26,7 +27,7 @@
   border: 1px solid #ddd;
   border-radius: 20px;
   outline: none;
-  margin-left: -230px;
+  margin: 0 20px; /* Centered between logo and actions */
 }
 
 /* Navbar Actions */
@@ -49,22 +50,6 @@
   text-decoration: none;
   font-size: 14px;
 }
-
-/* Icon Buttons */
-.icon-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 50%;
-  transition: background 0.2s;
-  color: black; 
-}
-
-.icon-btn:hover {
-  background: rgba(0, 0, 0, 0.1);
-}
-
 .search-btn {
   background: none;
   border: none;
@@ -75,9 +60,102 @@
   color: black;
   margin-left: -250px;
 }
-
 .search-btn:hover {
   background: rgba(0, 0, 0, 0.1);
+}
+
+/* Icon Buttons */
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: background 0.2s;
+  color: black;
+  position: relative; /* Ensure popup aligns correctly */
+}
+
+.icon-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Notifications Popup */
+.notifications-popup {
+  position: absolute;
+  top: 50px; /* Adjust based on navbar height */
+  right: 0; /* Align with the button */
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  z-index: 1000;
+  width: 250px; /* Adjust width as needed */
+  max-height: 300px; /* Limit height to prevent overflow */
+  overflow-y: auto; /* Add scroll if content exceeds max height */
+}
+
+.notifications-popup ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notifications-popup li {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.notifications-popup li:last-child {
+  border-bottom: none;
+}
+
+.notifications-popup p {
+  margin: 0;
+  color: #666;
+  text-align: center;
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+  overflow: hidden; /* Prevent content from overflowing */
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item span {
+  flex: 1; /* Allow the text to take up available space */
+  white-space: normal; /* Allow text to wrap */
+  word-wrap: break-word; /* Break long words if necessary */
+  overflow: hidden; /* Hide any overflowing content */
+  text-overflow: ellipsis; /* Add ellipsis for overflowed text */
+}
+
+.notification-item span:hover {
+  background-color: #f9f9f9; /* Optional: Highlight the text on hover */
+  position: relative; /* Ensure proper positioning */
+  z-index: 1; /* Ensure it appears above other elements */
+}
+
+.delete-notification-btn {
+  background: none;
+  border: none;
+  color: red;
+  font-size: 14px;
+  cursor: pointer;
+  margin-left: 10px;
+  flex-shrink: 0; /* Prevent the button from shrinking */
+}
+
+.delete-notification-btn:hover {
+  color: darkred;
 }
 
 /* Profile Section */

@@ -11,15 +11,19 @@ import FirstLogin from "./pages/FirstLogin";
 import ProfilePage from "./pages/Profile/Profile";
 import SettingsPage from "./pages/Settings/SettingsPage";
 import RentalPage from "./pages/RentalPage";
-import EditRental from "./pages/EditRental"; 
-import SearchPage from "./pages/SearchPage"; 
+import EditRental from "./pages/EditRental";
+import SearchPage from "./pages/SearchPage";
 import ChatPage from "./pages/Chat/ChatPage";
+import BidPage from "./pages/Bid/BidPage";
+import RentPage from "./pages/Rent/RentPage";
 
 const db = getFirestore();
 
 const App = () => {
   const [user] = useAuthState(auth); // Sjekker om brukeren er logget inn
-  const [isPhoneNumberRegistered, setIsPhoneNumberRegistered] = useState<boolean | null>(null);
+  const [isPhoneNumberRegistered, setIsPhoneNumberRegistered] = useState<
+    boolean | null
+  >(null);
 
   useEffect(() => {
     if (user) {
@@ -72,20 +76,52 @@ const App = () => {
         <Route
           path="/"
           element={
-            user ? (isPhoneNumberRegistered ? <Homepage /> : <Navigate to="/firstlogin" />) : <Navigate to="/login" />
+            user ? (
+              isPhoneNumberRegistered ? (
+                <Homepage />
+              ) : (
+                <Navigate to="/firstlogin" />
+              )
+            ) : (
+              <Navigate to="/login" />
+            )
           }
         />
         <Route
-          path="/create" element={user ? (isPhoneNumberRegistered ? <AddRental /> : <Navigate to="/firstlogin" />) : <Navigate to="/" />} />
-        <Route path="/firstlogin" element={user ? <FirstLogin /> : <Navigate to="/login" />} />
+          path="/create"
+          element={
+            user ? (
+              isPhoneNumberRegistered ? (
+                <AddRental />
+              ) : (
+                <Navigate to="/firstlogin" />
+              )
+            ) : (
+              <Navigate to="/" />
+            )
+          }
+        />
+        <Route
+          path="/firstlogin"
+          element={user ? <FirstLogin /> : <Navigate to="/login" />}
+        />
         <Route path="/" element={<Homepage />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/chat" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
+        <Route
+          path="/chat"
+          element={
+            user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />
+          }
+        />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/listing/:id" element={<RentalPage />} /> 
-        <Route path="/search" element={<SearchPage />} /> 
-        <Route path="/edit/:id" element={<EditRental />} /> 
+        <Route path="/listing/:id" element={<RentalPage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/edit/:id" element={<EditRental />} />
+        <Route path="/bid/:id" element={<BidPage />} />
+        <Route path="/rent/:id" element={<RentPage />} />
+        <Route path="/chat/:rentalID" element={user ? <ChatPage userId={user.uid} /> : <Navigate to="/login" />} />
+
       </Routes>
     </div>
   );

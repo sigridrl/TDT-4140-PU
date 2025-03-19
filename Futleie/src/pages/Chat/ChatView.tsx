@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, getDoc, doc, updateDoc } from "firebase/firestore";
+import React, { useEffect, useState, useRef } from "react";
+import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../services/firebase";
 import { Conversation } from "../../types/conversation";
 import { Message } from "../../types/message";
@@ -8,76 +8,94 @@ import './chat.css';
 interface ChatViewProps {
     conversation: Conversation | null;
     userId: string;
+    onFirstMessageSent: (conversation: Conversation) => void;
 }
 
-const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
+const ChatView: React.FC<ChatViewProps> = ({ conversation, userId, onFirstMessageSent }) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState("");
-    const [participantNames, setParticipantNames] = useState<{ [key: string]: string }>({});
+    const [conversationId, setConversationId] = useState<string | null>(conversation?.conversationId || null);
+    const messagesEndRef = useRef<HTMLDivElement | null>(null); // Ref for scrolling
 
     useEffect(() => {
         if (!conversation) return;
 
-        const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
-        const q = query(messagesRef, orderBy("timestamp", "asc"));
+        setConversationId(conversation.conversationId);
+        setMessages([]); // Rens forrige meldinger før nye lastes
 
-        const unsubscribe = onSnapshot(q, (snapshot) => {
-            const fetchedMessages: Message[] = snapshot.docs.map((doc) => {
-                const data = doc.data();
-                return {
+        if (conversation.conversationId !== "temp") {
+            const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
+            const q = query(messagesRef, orderBy("timestamp", "asc"));
+
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const fetchedMessages: Message[] = snapshot.docs.map((doc) => ({
                     messageId: doc.id,
-                    sender: data.sender || "Ukjent",
-                    content: data.content || "",
-                    timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(),
-                };
+                    sender: doc.data().sender || "Ukjent",
+                    content: doc.data().content || "",
+                    timestamp: doc.data().timestamp?.toDate ? doc.data().timestamp.toDate() : new Date(),
+                }));
+                setMessages(fetchedMessages);
+                scrollToBottom(); // Scroll automatisk ved ny melding
             });
-            setMessages(fetchedMessages);
-        });
 
-        const fetchParticipantNames = async () => {
-            const names: { [key: string]: string } = {};
-            const participants = conversation.participants.filter(id => id !== userId);
+            return () => unsubscribe();
+        }
+    }, [conversation]);
 
-            for (const participantId of participants) {
-                const userDoc = await getDoc(doc(db, "users", participantId));
-                if (userDoc.exists()) {
-                    const userData = userDoc.data();
-                    names[participantId] = `${userData.firstName || ""} ${userData.lastName || ""}`.trim() || "Ukjent bruker";
-                } else {
-                    names[participantId] = "Ukjent bruker";
-                }
-            }
-            setParticipantNames(names);
-        };
-
-        fetchParticipantNames();
-
-        return () => unsubscribe();
-    }, [conversation, userId]);
+    // Funksjon for automatisk scrolling
+    const scrollToBottom = () => {
+        if (messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    };
 
     const handleSend = async () => {
         if (newMessage.trim() === "" || !conversation) return;
 
-        const messagesRef = collection(db, "conversations", conversation.conversationId, "messages");
+        let convId = conversationId;
+        if (!convId || convId === "temp") {
+            const newConvRef = await addDoc(collection(db, "conversations"), {
+                rentalID: conversation.rentalID,
+                participants: [userId],
+                lastMessage: newMessage,
+                lastUpdated: serverTimestamp(),
+            });
+            convId = newConvRef.id;
+            setConversationId(convId);
 
-        // Legg til den originale meldingen uten truncation
+            onFirstMessageSent({
+                conversationId: convId,
+                rentalID: conversation.rentalID,
+                participants: [userId],
+                lastMessage: newMessage,
+                lastMessageTimestamp: new Date(),
+            });
+        }
+
+        const messagesRef = collection(db, "conversations", convId, "messages");
         await addDoc(messagesRef, {
             sender: userId,
             content: newMessage,
             timestamp: serverTimestamp(),
         });
 
-        // Oppdater conversation med lastMessage (uten truncation)
-        const conversationRef = doc(db, "conversations", conversation.conversationId);
+        const conversationRef = doc(db, "conversations", convId);
         await updateDoc(conversationRef, {
-            lastMessage: newMessage,  // Her er ikke truncation brukt
+            lastMessage: newMessage,
             lastUpdated: serverTimestamp(),
         });
 
         setNewMessage("");
+        scrollToBottom(); // Scroll ned etter sending
     };
 
-    // Funksjon for å kutte meldingen til 20 tegn for visning i samtaleoversikten (sadebaren)
+    // Håndter Enter-tast for å sende melding
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // Hindrer ny linje
+            handleSend();
+        }
+    };
 
     if (!conversation) {
         return <div className="chat-content">Velg en samtale for å starte chatting.</div>;
@@ -86,31 +104,26 @@ const ChatView: React.FC<ChatViewProps> = ({ conversation, userId }) => {
     return (
         <div className="chat-content">
             <div className="chat-messages">
-                {messages.map((msg) => {
-                    const isSender = msg.sender === userId;
-                    const senderName = isSender ? "Deg" : participantNames[msg.sender] || msg.sender;
-
-                    return (
-                        <div key={msg.messageId} className={`chat-message ${isSender ? 'sender' : 'receiver'}`}>
-                            <p className="chat-message-sender">{senderName}</p>
-                            <p className="chat-message-text">
-                                {msg.content} {/* Her er ikke truncation brukt, vis den hele meldingen */}
-                            </p>
-                            <p className="chat-message-time">
-                                {msg.timestamp ? new Date(msg.timestamp).toLocaleString() : "Sender..."}
-                            </p>
+                {messages.length === 0 ? (
+                    <p className="chat-no-messages">Ingen meldinger ennå.</p>
+                ) : (
+                    messages.map((msg) => (
+                        <div key={msg.messageId} className={`chat-message ${msg.sender === userId ? 'sender' : 'receiver'}`}>
+                            <p className="chat-message-text">{msg.content}</p>
                         </div>
-                    );
-                })}
+                    ))
+                )}
+                <div ref={messagesEndRef} /> {/* Usynlig div for scrolling */}
             </div>
 
             <div className="chat-input-container">
-                <input
-                    type="text"
+                <textarea
                     className="chat-input"
                     placeholder="Skriv en melding..."
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyDown={handleKeyDown} // Lytter etter Enter
+                    rows={2}
                 />
                 <button className="chat-send-button" onClick={handleSend}>
                     ➤
