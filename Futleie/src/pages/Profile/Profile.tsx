@@ -201,7 +201,7 @@ const ProfilePage: React.FC = () => {
                     ownerName={ownerNames[rental.ownerId]
                       ? `${ownerNames[rental.ownerId].name} (Tlf: ${ownerNames[rental.ownerId].phoneNumber})`
                       : "Ukjent eier"}
-                    rentalRequest={rental.rentalRequest}
+                    rentalRequest={rental.rentalRequest ?? false} // Default to false if undefined
                     isOwnerProfile={true} tag={""}                  />
                 </Link>
               ))

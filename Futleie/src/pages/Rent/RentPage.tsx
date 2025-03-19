@@ -44,7 +44,6 @@ const RentPage = () => {
 
     if (rental && rental.id && rental.ownerId) {
       try {
-        const rentalDoc = doc(db, "rentals", rental.id);
         const ownerDoc = doc(db, "users", rental.ownerId);
         const renter = auth.currentUser; // Get the current user
 
@@ -81,8 +80,10 @@ const RentPage = () => {
           notifications: arrayUnion(notificationMessage),
         });
 
-        // Update the rental request status
-        await updateDoc(rentalDoc, { rentalRequest: true });
+        // Ensure rentalRequest is explicitly set to false
+        await updateDoc(doc(db, "rentals", rental.id), {
+          rentalRequest: false,
+        });
 
         navigate(`/`); // Navigate to the homepage after updating
       } catch (error) {
