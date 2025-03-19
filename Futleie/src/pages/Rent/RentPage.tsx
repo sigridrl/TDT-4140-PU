@@ -4,8 +4,8 @@ import "./rentpage.css"; // Adjusted the path to the CSS file
 import { db } from "../../services/firebase";
 import { arrayUnion, doc, getDoc, updateDoc } from "firebase/firestore";
 import { auth } from "../../services/firebase"; // Import auth from firebase
-import DatePicker from "react-datepicker"; // Import DatePicker
-import "react-datepicker/dist/react-datepicker.css"; // Import DatePicker styles
+import DatePicker from "react-datepicker"; // Correct import
+import "react-datepicker/dist/react-datepicker.css"; // Correct CSS import
 
 const RentPage = () => {
   const navigate = useNavigate();
