@@ -37,8 +37,8 @@ const RentPage = () => {
       return;
     }
 
-    if (startDate >= endDate) {
-      alert("Startdato må være før sluttdato.");
+    if (startDate > endDate) {
+      alert("Startdato må være før eller lik sluttdato.");
       return;
     }
 
@@ -53,8 +53,8 @@ const RentPage = () => {
           return;
         }
 
-        // Calculate the total price
-        const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+        // Calculate the total price (inclusive of both start and end dates)
+        const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
         const totalPrice = rental.price * days;
 
         // Fetch renter's full name

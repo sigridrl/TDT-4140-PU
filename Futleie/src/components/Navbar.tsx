@@ -75,9 +75,9 @@ const Navbar = () => {
           return;
         }
 
-        const { renterFullName, rentalTitle, startDate, endDate, price } = notificationData;
+        const { type, renterFullName, rentalTitle, startDate, endDate, price, customPrice } = notificationData;
 
-        if (!renterFullName || !rentalTitle || !startDate || !endDate || !price) {
+        if (!renterFullName || !rentalTitle || !startDate || !endDate || (type === "request" && !price) || (type === "bid" && !customPrice)) {
           console.error("Invalid notification data:", notificationData);
           return;
         }
@@ -104,8 +104,12 @@ const Navbar = () => {
 
         const renterNotifications = renterDoc.data().notifications || [];
         const responseMessage = accepted
-          ? `Utleier godkjente forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
-          : `Utleier avslo forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`;
+          ? type === "request"
+            ? `Utleier godkjente forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+            : `Utleier godkjente budet på ${customPrice} kr per dag for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+          : type === "request"
+          ? `Utleier avslo forespørselen for "${rentalTitle}" fra ${startDate} til ${endDate}.`
+          : `Utleier avslo budet på ${customPrice} kr per dag for "${rentalTitle}" fra ${startDate} til ${endDate}.`;
 
         console.log("Adding response notification:", responseMessage); // Debugging log
         await updateDoc(renterRef, {
@@ -226,7 +230,7 @@ const Navbar = () => {
 
                     try {
                       notificationData = JSON.parse(notification);
-                      isRequest = notificationData.type === "request";
+                      isRequest = notificationData.type === "request" || notificationData.type === "bid";
                     } catch (error) {
                       // If parsing fails, it's a plain string (response notification)
                       notificationData = notification;
@@ -235,9 +239,15 @@ const Navbar = () => {
                     return (
                       <li key={index} className="notification-item">
                         <span>
-                          {isRequest
-                            ? `${notificationData.renterFullName} ønsker å leie "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} for ${notificationData.price} kr per dag (totalt ${notificationData.totalPrice} kr).`
-                            : notificationData}
+                          {isRequest ? (
+                            notificationData.type === "request" ? (
+                              `${notificationData.renterFullName} ønsker å leie "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} for ${notificationData.price} kr per dag (totalt ${notificationData.totalPrice} kr).`
+                            ) : (
+                              `${notificationData.renterFullName} har foreslått en pris på ${notificationData.customPrice} kr per dag for "${notificationData.rentalTitle}" fra ${notificationData.startDate} til ${notificationData.endDate} (totalt ${notificationData.totalPrice} kr).`
+                            )
+                          ) : (
+                            notificationData // Plain string for response notifications
+                          )}
                         </span>
                         <div className="notification-actions">
                           {isRequest ? (
